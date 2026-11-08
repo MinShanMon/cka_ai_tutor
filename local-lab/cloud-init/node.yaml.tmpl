@@ -1,0 +1,67 @@
+#cloud-config
+# Node prep for kubeadm (rendered by up.sh: __K8S_MINOR__, __SSH_PUB__, __SSH_KEY_B64__)
+package_update: true
+packages: [apt-transport-https, ca-certificates, curl, gpg, jq, socat, conntrack, ipvsadm, vim, bash-completion, openssl]
+ssh_authorized_keys: ["__SSH_PUB__"]
+write_files:
+  - path: /etc/modules-load.d/k8s.conf
+    content: |
+      overlay
+      br_netfilter
+  - path: /etc/sysctl.d/k8s.conf
+    content: |
+      net.bridge.bridge-nf-call-iptables  = 1
+      net.bridge.bridge-nf-call-ip6tables = 1
+      net.ipv4.ip_forward                 = 1
+  - path: /etc/crictl.yaml
+    content: |
+      runtime-endpoint: unix:///run/containerd/containerd.sock
+      image-endpoint: unix:///run/containerd/containerd.sock
+      timeout: 10
+  - path: /etc/cka-lab
+    content: "cka-tutor local lab node\n"
+  - path: /home/ubuntu/.ssh/id_ed25519
+    encoding: b64
+    permissions: "0600"
+    owner: ubuntu:ubuntu
+    defer: true
+    content: __SSH_KEY_B64__
+  - path: /home/ubuntu/.ssh/config
+    permissions: "0600"
+    owner: ubuntu:ubuntu
+    defer: true
+    content: |
+      Host cka-*
+        StrictHostKeyChecking no
+        UserKnownHostsFile /dev/null
+        LogLevel ERROR
+  - path: /etc/profile.d/cka.sh
+    content: |
+      alias k=kubectl
+      export do="--dry-run=client -o yaml"
+      export now="--force --grace-period=0"
+      if [ -n "$BASH_VERSION" ] && command -v kubectl >/dev/null; then source <(kubectl completion bash); complete -o default -F __start_kubectl k; fi
+  - path: /etc/vim/vimrc.local
+    content: |
+      set tabstop=2 shiftwidth=2 softtabstop=2 expandtab autoindent
+runcmd:
+  - swapoff -a
+  - sed -i -E '/^[^#].*[[:space:]]swap[[:space:]]/ s/^/#/' /etc/fstab
+  - modprobe overlay
+  - modprobe br_netfilter
+  - sysctl --system
+  # containerd 2.x (Kubernetes >= 1.36 needs containerd 2) from Docker's apt repo
+  - install -m 0755 -d /etc/apt/keyrings
+  - curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+  - echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release; echo $VERSION_CODENAME) stable" > /etc/apt/sources.list.d/docker.list
+  # Kubernetes packages pinned to the chosen minor
+  - curl -fsSL https://pkgs.k8s.io/core:/stable:/v__K8S_MINOR__/deb/Release.key | gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+  - echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v__K8S_MINOR__/deb/ /" > /etc/apt/sources.list.d/kubernetes.list
+  - apt-get update
+  - DEBIAN_FRONTEND=noninteractive apt-get install -y containerd.io kubelet kubeadm kubectl
+  - apt-mark hold kubelet kubeadm kubectl
+  - mkdir -p /etc/containerd && containerd config default > /etc/containerd/config.toml
+  - sed -i 's/SystemdCgroup = false/SystemdCgroup = true/' /etc/containerd/config.toml
+  - grep -q 'SystemdCgroup = true' /etc/containerd/config.toml || echo "WARN: SystemdCgroup not set" > /etc/cka-lab.warn
+  - systemctl restart containerd && systemctl enable containerd kubelet
+  - chown -R ubuntu:ubuntu /home/ubuntu/.ssh
