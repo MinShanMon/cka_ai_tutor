@@ -165,3 +165,12 @@ BACKUP_DIR=/root/cka-tutor-backup
 # Working files that labs hand you (CSR keys, kustomize dirs, ...) live here.
 CKA_WORK="${CKA_WORK:-$HOME/cka-labs}"
 mkdir -p "$CKA_WORK"
+# curl client pod (TLS/SNI tests): ensure_curl ns
+ensure_curl() {
+  kubectl -n "$1" get pod curl >/dev/null 2>&1 || \
+    kubectl -n "$1" run curl --image="$IMG_CURL" --restart=Never --command -- sleep 86400 >/dev/null
+  kubectl -n "$1" wait --for=condition=Ready pod/curl --timeout=90s >/dev/null
+}
+TRAEFIK_SVC="traefik.traefik.svc.cluster.local"
+# via_traefik ns pod host path  -> body of http://<traefik>/path with Host header (client pod = busybox)
+via_traefik() { kubectl -n "$1" exec "$2" -- wget -q -O - -T 4 --header "Host: $3" "http://$TRAEFIK_SVC${4:-/}" 2>/dev/null || true; }

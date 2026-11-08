@@ -20,3 +20,4 @@ quay.io/calico/calico:v3.33.0
 quay.io/calico/third-party-cni-plugins:v3.33.0
 ghcr.io/stefanprodan/podinfo:6.17.0
 ghcr.io/stefanprodan/podinfo:6.16.0
+curlimages/curl:8.22.0
