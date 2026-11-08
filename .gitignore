@@ -1,0 +1,5 @@
+.DS_Store
+*.bak
+*.tmp
+.tmpstate/
+local-lab/.state/

@@ -1,0 +1,20 @@
+# Every image used by labs, mocks and components. Must be multi-arch (amd64 + arm64).
+# Checked by: ./scripts/check-images.sh
+nginx:1.30-alpine
+nginx:1.31-alpine
+busybox:1.37
+httpd:2.4-alpine
+redis:8.8-alpine
+traefik/whoami:v1.12
+traefik:v3.7.17
+registry.k8s.io/e2e-test-images/agnhost:2.56
+registry.k8s.io/pause:3.10.2
+registry.k8s.io/metrics-server/metrics-server:v0.9.1
+registry.k8s.io/metrics-server/metrics-server:v0.8.1
+rancher/local-path-provisioner:v0.0.37
+quay.io/jetstack/cert-manager-controller:v1.21.3
+quay.io/jetstack/cert-manager-webhook:v1.21.3
+quay.io/jetstack/cert-manager-cainjector:v1.21.3
+quay.io/calico/node:v3.33.0
+quay.io/calico/calico:v3.33.0
+quay.io/calico/third-party-cni-plugins:v3.33.0

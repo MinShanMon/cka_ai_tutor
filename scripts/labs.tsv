@@ -1,0 +1,46 @@
+# session	key	minutes	domain	destructive	title
+01	02-workloads-scheduling/01-rolling-updates	12	02	n	Rolling updates and rollbacks
+01	02-workloads-scheduling/02-configmaps-secrets	12	02	n	ConfigMaps and Secrets
+01	02-workloads-scheduling/03-probes-selfhealing	12	02	n	Probes and self-healing
+02	02-workloads-scheduling/04-node-affinity	15	02	n	nodeSelector, node affinity, pod anti-affinity
+02	02-workloads-scheduling/05-taints-priority	15	02	n	Taints, tolerations, PriorityClass
+02	02-workloads-scheduling/06-static-pods	12	02	n	Static pods
+03	02-workloads-scheduling/07-resources-quota	15	02	n	Requests/limits, LimitRange, ResourceQuota
+03	02-workloads-scheduling/08-hpa	15	02	n	HorizontalPodAutoscaler
+03	02-workloads-scheduling/09-daemonset-jobs	15	02	n	DaemonSet, Job, CronJob
+04	04-storage/01-pv-pvc	15	04	n	PV and PVC: access modes, reclaim policy
+04	04-storage/02-storageclass-dynamic	15	04	n	StorageClass and dynamic provisioning
+04	04-storage/03-volume-types-expansion	15	04	n	Volume types and volume expansion
+05	03-services-networking/01-service-types	15	03	n	Pod connectivity and Service types
+05	03-services-networking/02-headless-endpointslices	12	03	n	Headless Services and EndpointSlices
+05	03-services-networking/03-coredns	15	03	n	CoreDNS configuration
+06	03-services-networking/04-netpol-default-deny	15	03	n	NetworkPolicy: default deny + allow
+06	03-services-networking/05-netpol-selectors-egress	18	03	n	NetworkPolicy: namespace selectors and egress
+06	05-troubleshooting/08-netpol-blocking	12	05	n	Troubleshoot: NetworkPolicy blocking traffic
+07	03-services-networking/06-ingress-traefik	18	03	n	Ingress with an Ingress controller
+07	03-services-networking/07-gateway-basics	20	03	n	Gateway API: GatewayClass, Gateway, HTTPRoute
+08	03-services-networking/08-gateway-routing	18	03	n	Gateway API: matching, traffic split, Ingress migration
+08	01-cluster-architecture/04-helm	15	01	n	Helm: install and configure a component
+08	01-cluster-architecture/05-kustomize	12	01	n	Kustomize: bases and overlays
+09	01-cluster-architecture/01-rbac-roles	15	01	n	RBAC: Roles and RoleBindings
+09	01-cluster-architecture/02-sa-clusterrole	15	01	n	ServiceAccounts, ClusterRoles, auth can-i
+09	01-cluster-architecture/03-crds-operators	15	01	n	CRDs and operators (cert-manager)
+10	01-cluster-architecture/06-extension-interfaces	12	01	n	Extension interfaces: CNI, CSI, CRI
+10	01-cluster-architecture/07-infra-prep-ha	12	01	n	Node prerequisites and HA control plane
+10	01-cluster-architecture/08-kubeadm-join	20	01	y	kubeadm tokens and joining a node
+11	05-troubleshooting/01-pod-pending	12	05	n	Troubleshoot: Pending pods
+11	05-troubleshooting/02-crashloop	12	05	n	Troubleshoot: CrashLoopBackOff
+11	05-troubleshooting/03-imagepull	10	05	n	Troubleshoot: ImagePullBackOff
+11	05-troubleshooting/04-service-selector	12	05	n	Troubleshoot: Service with no endpoints
+12	05-troubleshooting/06-resource-exhaustion	12	05	n	Troubleshoot: quota and resource exhaustion
+12	05-troubleshooting/07-metrics-top	12	05	n	Monitor resources: metrics-server and kubectl top
+12	05-troubleshooting/05-dns-failure	15	05	y	Troubleshoot: DNS failures
+13	05-troubleshooting/09-logs-streams	12	05	n	Container output streams: logs, crictl, journalctl
+13	05-troubleshooting/10-node-notready	15	05	y	Troubleshoot: node NotReady
+13	05-troubleshooting/11-kubelet-config	18	05	y	Troubleshoot: broken kubelet configuration
+14	05-troubleshooting/12-apiserver-manifest	20	05	y	Troubleshoot: broken kube-apiserver manifest
+14	05-troubleshooting/13-scheduler-cm	15	05	y	Troubleshoot: scheduler and controller-manager
+15	05-troubleshooting/14-etcd-failing	20	05	y	Troubleshoot: failing etcd
+15	01-cluster-architecture/09-etcd-backup-restore	25	01	y	etcd backup and restore
+16	01-cluster-architecture/10-node-maintenance	10	01	n	Node maintenance: cordon, drain, uncordon
+16	01-cluster-architecture/11-kubeadm-upgrade	30	01	y	kubeadm cluster upgrade
