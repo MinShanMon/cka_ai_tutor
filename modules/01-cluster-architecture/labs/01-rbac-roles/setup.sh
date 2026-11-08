@@ -6,7 +6,7 @@ need openssl
 reset_ns c01
 kubectl delete csr jane --ignore-not-found >/dev/null
 for r in role/pod-reader role/deploy-manager rolebinding/pod-reader-jane rolebinding/devs-deploy; do kubectl -n c01 delete "$r" --ignore-not-found >/dev/null; done
-rm -f "$CKA_ANS"/c01-*; D="$CKA_WORK/c01"; rm -rf "$D"; mkdir -p "$D"
+rm -f "${CKA_ANS:?}"/c01-*; D="$CKA_WORK/c01"; rm -rf "${D:?}"; mkdir -p "$D"
 openssl genrsa -out "$D/jane.key" 2048 2>/dev/null
 openssl req -new -key "$D/jane.key" -subj "/CN=jane/O=devs" -out "$D/jane.csr" 2>/dev/null
 kubectl apply -f - >/dev/null <<YAML

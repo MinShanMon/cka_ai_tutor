@@ -3,7 +3,7 @@
 set -euo pipefail
 source "$(cd "$(dirname "$0")/../../../.." && pwd)/scripts/lib.sh"
 reset_ns t09
-rm -f "$CKA_ANS"/t09-*
+rm -f "${CKA_ANS:?}"/t09-*
 N=$(first_worker); [ -n "$N" ] || N=$(control_plane_node)
 "$CKA_ROOT/scripts/components/node-tools.sh" "$N" >/dev/null
 nexec "$N" 'mkdir -p /root/cka-answers && rm -f /root/cka-answers/t09-*'

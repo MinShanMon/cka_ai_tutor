@@ -1,0 +1,10 @@
+# n	weight	domain	context	type	args
+1	8	02	cluster1	cronjob	s3-1 reporter @hourly
+2	12	01	cluster3	helminstall	s3-2 web 2
+3	8	03	cluster2	headless	s3-3
+4	12	03	cluster2	netpolns	s3-4
+5	10	04	cluster1	pvcexpand	s3-5
+6	12	05	cluster4	svcsel	s3-6
+7	10	05	cluster4	topcpu	s3-7
+8	12	01	cluster3	drain	s3-8
+9	16	05	cluster4	schedbroken	s3-9

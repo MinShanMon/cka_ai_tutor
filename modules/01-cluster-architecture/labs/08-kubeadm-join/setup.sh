@@ -8,7 +8,7 @@ N=$(cat "$CKA_SESSION/c08-node" 2>/dev/null || true)
 [ -n "$N" ] || die "this lab needs a worker node"
 echo "$N" > "$CKA_SESSION/c08-node"
 "$HERE/rejoin.sh" "$N"            # re-run safety: make sure it's in the cluster first
-rm -f "$CKA_ANS"/c08-*
+rm -f "${CKA_ANS:?}"/c08-*
 CP=$(control_plane_node)
 nexec "$CP" "kubeadm token list 2>/dev/null | awk '/cka-lab/{print \$1}' | while read -r t; do kubeadm token delete \$t >/dev/null; done; true"
 info "removing $N from the cluster"

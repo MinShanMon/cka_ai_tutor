@@ -2,7 +2,7 @@
 set -euo pipefail
 source "$(cd "$(dirname "$0")/../../../.." && pwd)/scripts/lib.sh"
 reset_ns n02
-rm -f "$CKA_ANS"/n02-*
+rm -f "${CKA_ANS:?}"/n02-*
 kubectl -n n02 apply -f - >/dev/null <<YAML
 apiVersion: apps/v1
 kind: StatefulSet

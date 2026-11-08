@@ -1,0 +1,11 @@
+# n	weight	domain	context	type	args
+1	6	02	cluster1	rollback	m1a-1 api
+2	8	01	cluster3	rbacsa	m1a-2
+3	10	05	cluster4	crashcmd	m1a-3
+4	8	03	cluster2	svc	m1a-4 30281
+5	12	03	cluster2	netpolallow	m1a-5
+6	10	04	cluster1	pvpvc	m1a-6 slow
+7	14	05	cluster4	svcsel	m1a-7
+8	12	01	cluster3	helminstall	m1a-8 metrics 2
+9	10	02	cluster1	nodeselector	m1a-9 m1a=gold
+10	10	05	cluster4	topcpu	m1a-10

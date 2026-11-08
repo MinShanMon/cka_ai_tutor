@@ -12,7 +12,7 @@ else
   kubectl -n kube-system create cm $B --from-literal=Corefile="$cf" >/dev/null
 fi
 reset_ns n03
-rm -f "$CKA_ANS"/n03-*
+rm -f "${CKA_ANS:?}"/n03-*
 kubectl -n n03 create deploy web --image="$IMG_NGINX" >/dev/null
 kubectl -n n03 expose deploy web --port=80 >/dev/null
 ensure_client n03

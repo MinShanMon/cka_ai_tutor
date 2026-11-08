@@ -1,0 +1,10 @@
+# n	weight	domain	context	type	args
+1	8	02	cluster1	cronjob	m2b-1 backup @daily
+2	10	04	cluster1	pvname	m2b-2
+3	10	01	cluster3	tokenhash	m2b-3
+4	12	02	cluster1	static	m2b-static
+5	10	03	cluster2	corednshosts	m2b-5 db.m2b.local 10.20.30.40
+6	12	05	cluster4	pending	m2b-6
+7	10	01	cluster3	drain	m2b-7
+8	13	05	cluster4	logs	m2b-8
+9	15	05	cluster4	schedbroken	m2b-9

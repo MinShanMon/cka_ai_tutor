@@ -6,7 +6,7 @@ for pv in pv-data pv-shared pv-small; do
   kubectl patch pv $pv -p '{"metadata":{"finalizers":null}}' >/dev/null 2>&1 || true
   kubectl delete pv $pv --ignore-not-found --wait=false >/dev/null
 done
-rm -f "$CKA_ANS"/s01-*
+rm -f "${CKA_ANS:?}"/s01-*
 kubectl apply -f - >/dev/null <<'YAML'
 apiVersion: v1
 kind: PersistentVolume

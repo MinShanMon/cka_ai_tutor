@@ -1,0 +1,10 @@
+# n	weight	domain	context	type	args
+1	8	02	cluster1	job	m3b-1 calc 6 3
+2	10	04	cluster1	emptydir	m3b-2
+3	12	03	cluster2	gwcanary	m3b-3 canary.m3b.test
+4	10	01	cluster3	crd	m3b-4
+5	10	03	cluster2	netpolegress	m3b-5
+6	12	05	cluster4	pending	m3b-6
+7	12	01	cluster3	etcdsnap	/root/m3b-etcd.db
+8	12	05	cluster4	kubeletconfig	-
+9	14	05	cluster4	apiflag	-

@@ -11,7 +11,7 @@ kubectl delete clusterissuer selfsigned --ignore-not-found >/dev/null 2>&1 || tr
 for c in $(kubectl get crd -o name | grep -E 'cert-manager\.io|acme\.cert-manager\.io' || true); do kubectl delete "$c" --wait=false >/dev/null; done
 kubectl delete ns cert-manager --ignore-not-found --wait=false >/dev/null
 reset_ns c03
-rm -f "$CKA_ANS"/c03-*
+rm -f "${CKA_ANS:?}"/c03-*
 kubectl apply -f - >/dev/null <<'YAML'
 apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition

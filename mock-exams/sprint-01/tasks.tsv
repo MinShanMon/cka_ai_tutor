@@ -1,0 +1,10 @@
+# n	weight	domain	context	type	args
+1	10	01	cluster3	rbacsa	s1-1
+2	8	02	cluster1	rollback	s1-2 web
+3	10	03	cluster2	svc	s1-3 30391
+4	12	03	cluster2	netpolallow	s1-4
+5	10	04	cluster1	pvpvc	s1-5 manual
+6	14	05	cluster4	crashcmd	s1-6
+7	12	05	cluster4	dnspolicy	s1-7
+8	10	02	cluster1	hpa	s1-8 web 2 5 70
+9	14	05	cluster4	kubeletstopped	-

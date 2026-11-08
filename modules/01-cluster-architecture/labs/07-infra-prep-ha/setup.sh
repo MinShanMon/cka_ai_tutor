@@ -7,7 +7,7 @@ W=$(first_worker); [ -n "$W" ] || W=$(control_plane_node)
 echo "$W" > "$CKA_SESSION/c07-node"
 CP=$(control_plane_node)
 "$CKA_ROOT/scripts/components/node-tools.sh" "$CP" >/dev/null
-rm -f "$CKA_ANS"/c07-*
+rm -f "${CKA_ANS:?}"/c07-*
 nexec "$W" - <<SH
 set -e
 B=$BACKUP_DIR/c07; mkdir -p \$B

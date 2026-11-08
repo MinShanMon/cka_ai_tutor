@@ -3,7 +3,7 @@
 set -euo pipefail
 source "$(cd "$(dirname "$0")/../../../.." && pwd)/scripts/lib.sh"
 kubectl delete ns c05-prod --ignore-not-found --wait=true --timeout=90s >/dev/null 2>&1 || true
-D="$CKA_WORK/c05"; rm -rf "$D"; mkdir -p "$D/base" "$D/overlays/prod"
+D="$CKA_WORK/c05"; rm -rf "${D:?}"; mkdir -p "$D/base" "$D/overlays/prod"
 cat > "$D/base/deployment.yaml" <<YAML
 apiVersion: apps/v1
 kind: Deployment

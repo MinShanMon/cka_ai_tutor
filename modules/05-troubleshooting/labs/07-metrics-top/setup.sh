@@ -4,7 +4,7 @@ set -euo pipefail
 source "$(cd "$(dirname "$0")/../../../.." && pwd)/scripts/lib.sh"
 "$CKA_ROOT/scripts/components/metrics-server.sh" >/dev/null
 reset_ns t07
-rm -f "$CKA_ANS"/t07-*.txt
+rm -f "${CKA_ANS:?}"/t07-*.txt
 kubectl -n t07 apply -f - >/dev/null <<YAML
 apiVersion: v1
 kind: Pod

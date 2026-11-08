@@ -1,0 +1,10 @@
+# n	weight	domain	context	type	args
+1	10	02	cluster1	cmenv	s2-1
+2	10	01	cluster3	saclusterrole	s2-2
+3	12	03	cluster2	ingress	s2-3 shop.s2.test
+4	12	03	cluster2	gateway	s2-4 app.s2.test
+5	10	04	cluster1	scdyn	s2-5 s2-fast
+6	10	05	cluster4	pullOOM	s2-6
+7	10	05	cluster4	quota	s2-7
+8	10	02	cluster1	static	s2-static
+9	16	01	cluster3	etcdsnap	/root/s2-etcd.db

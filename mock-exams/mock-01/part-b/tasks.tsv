@@ -1,0 +1,10 @@
+# n	weight	domain	context	type	args
+1	8	02	cluster1	cmenv	m1b-1
+2	10	01	cluster3	etcdsnap	/root/m1b-etcd.db
+3	10	03	cluster2	ingress	m1b-3 store.m1b.test
+4	8	04	cluster1	scdyn	m1b-4 m1b-sc
+5	10	02	cluster1	daemonset	m1b-5 logger
+6	12	03	cluster2	gateway	m1b-6 app.m1b.test
+7	12	01	cluster3	kustomize	m1b-7
+8	15	05	cluster4	quota	m1b-8
+9	15	05	cluster4	kubeletstopped	-
