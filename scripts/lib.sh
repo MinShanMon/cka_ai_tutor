@@ -162,3 +162,6 @@ node_ready() { [ "$(kj node "$1" '{.status.conditions[?(@.type=="Ready")].status
 api_up() { kubectl get --raw=/readyz --request-timeout=5s >/dev/null 2>&1; }
 # Backups of node files changed by destructive labs live on the node in /root/cka-tutor-backup/<lab>/
 BACKUP_DIR=/root/cka-tutor-backup
+# Working files that labs hand you (CSR keys, kustomize dirs, ...) live here.
+CKA_WORK="${CKA_WORK:-$HOME/cka-labs}"
+mkdir -p "$CKA_WORK"
