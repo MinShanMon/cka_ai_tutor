@@ -6,7 +6,7 @@ Warm up your kubectl speed, then the everyday workload objects.
 
 ## Start
 ```bash
-git clone <repo> && cd cka-tutor && ./bootstrap.sh
+git clone https://github.com/MinShanMon/cka_ai_tutor.git cka-tutor && cd cka-tutor && ./bootstrap.sh
 run-session.sh 01            # sets up lab 1 and prints its task
 ```
 

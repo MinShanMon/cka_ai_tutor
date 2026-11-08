@@ -22,7 +22,7 @@ A self-paced tutor, lab set and exam simulator for the **Certified Kubernetes Ad
 
 Paste this one line:
 ```bash
-git clone https://github.com/<you>/cka-tutor.git && cd cka-tutor && ./bootstrap.sh
+git clone https://github.com/MinShanMon/cka_ai_tutor.git cka-tutor && cd cka-tutor && ./bootstrap.sh
 ```
 
 Bootstrap takes under 2 minutes. It:

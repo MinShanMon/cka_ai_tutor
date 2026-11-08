@@ -6,7 +6,7 @@ The whole PV/PVC/StorageClass life cycle.
 
 ## Start
 ```bash
-git clone <repo> && cd cka-tutor && ./bootstrap.sh
+git clone https://github.com/MinShanMon/cka_ai_tutor.git cka-tutor && cd cka-tutor && ./bootstrap.sh
 run-session.sh 04            # sets up lab 1 and prints its task
 ```
 
