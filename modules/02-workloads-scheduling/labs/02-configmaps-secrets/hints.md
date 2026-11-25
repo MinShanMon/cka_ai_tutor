@@ -1,5 +1,5 @@
 ## Hint 1
-Run `kubectl create cm -h` and `kubectl create secret generic -h`. Both take `--from-literal` and `--from-file` as often as you like. For the pod, generate a skeleton with `kubectl run app --image=busybox:1.37 $do -- sleep 3600`.
+Run `kubectl create cm -h` and `kubectl create secret generic -h`. Both take `--from-literal` and `--from-file` as often as you like. For the pod, generate a skeleton with `kubectl run app --image=busybox:1.37 $do --command -- sleep 3600`. The task says "command", so `--command` puts it in `command:` (without it, it lands in `args:`).
 
 ## Hint 2
 - A single key: `env: [{name: MODE, valueFrom: {configMapKeyRef: {name: app-config, key: APP_MODE}}}]`
