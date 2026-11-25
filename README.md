@@ -6,6 +6,7 @@ A self-paced tutor, lab set and exam simulator for the **Certified Kubernetes Ad
 - **16 session packs** of at most 50 minutes each. One pack fits one 1-hour sandbox.
 - **3 sprint mocks** (50 min) and **3 split mocks** (2 × 55 min, or 2 h in one go locally). They're graded automatically with partial credit; the pass mark is 66%.
 - **An AI tutor prompt** that reads your progress log and plans your next session with spaced repetition.
+- **A knowledge base** ([kb/](kb/README.md)): every question you ask Claude here is saved, one entry per question, and checked first the next time you ask. Search it from any shell with `kb.sh search <words>`.
 - **Two environments, with the same labs in both:**
   - a local kubeadm cluster on Apple Silicon (`local-lab/`)
   - any 1-hour online kubeadm sandbox
@@ -27,7 +28,7 @@ git clone https://github.com/MinShanMon/cka_ai_tutor.git cka-tutor && cd cka-tut
 
 Bootstrap takes under 2 minutes. It:
 - detects the environment, nodes, contexts, architecture and Kubernetes version
-- sets up `alias k`, completion, `$do`, `$now` and vim (2-space YAML)
+- sets up `alias k` and completion only, like the exam hosts. You type `$do`, `$now` and the vim settings yourself each session (see [exam-day tactics](docs/exam-day-tactics.md)), so the habit is ready on exam day
 - starts a timer that warns at minutes 45 and 55
 - drops you into a shell with all of that loaded
 
@@ -56,7 +57,7 @@ The full guide is in [local-lab/README.md](local-lab/README.md). Locally, `end-s
 ```
 bootstrap.sh            env detection + exam shell setup + timer
 scripts/                run-lab, verify-lab, hint, reset-lab, run-session, end-session, timer,
-                        start-mock, mock-task, score-mock, node-exec, check-images, test-all-labs
+                        start-mock, mock-task, score-mock, node-exec, check-images, test-all-labs, kb
 scripts/components/     pinned, arch-aware installers (metrics-server, local-path, Traefik + Gateway API,
                         Helm, cert-manager, etcdctl/etcdutl/crictl)
 modules/NN-*/           README (concepts + Mermaid + docs links), cheatsheet, quiz, labs/NN-*/
@@ -64,6 +65,8 @@ sessions/NN-*.md        session packs (≤ 50 min)
 drills/                 kubectl-speed, yaml-from-scratch
 mock-exams/             sprints, split mocks, solutions/ (separate), lib/ (task engine)
 tutor/                  TUTOR_PROMPT.md, progress.md
+kb/                     knowledge base: one entry per question asked, INDEX.md, _template.md (scripts/kb.sh)
+CLAUDE.md               KB-first rules for Claude Code (+ .claude/settings.json UserPromptSubmit hook)
 docs/                   exam facts, 4- and 8-week plans, exam-day tactics, docs navigation
 local-lab/              Mac environment (Multipass / Lima)
 ```
