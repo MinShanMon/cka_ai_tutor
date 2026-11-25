@@ -11,7 +11,7 @@ _No entries yet._
 
 | Question | Tags | Asked | Last asked |
 |---|---|---|---|
-| [env vs envFrom: how does a pod read ConfigMap and Secret keys as environment variables?](workloads-scheduling/env-vs-envfrom.md) | env, envFrom, valueFrom, configMapKeyRef, secretKeyRef, configMapRef, secretRef, configmap, secret, environment variable | 3 | 2026-11-25 |
+| [env vs envFrom: how does a pod read ConfigMap and Secret keys as environment variables?](workloads-scheduling/env-vs-envfrom.md) | env, envFrom, valueFrom, configMapKeyRef, secretKeyRef, configMapRef, secretRef, configmap, secret, environment variable | 4 | 2026-11-25 |
 | [k run: when do the words after -- go into command: and when into args:?](workloads-scheduling/k-run-command-vs-args.md) | kubectl run, command, args, kubectl create, job, cronjob, deployment, container | 1 | 2026-11-25 |
 
 ## services-networking

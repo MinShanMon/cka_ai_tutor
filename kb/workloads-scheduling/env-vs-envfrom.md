@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/tasks/configure-pod-container/configure-pod-con
 created: 2026-11-25
 updated: 2026-11-25
 last_asked: 2026-11-25
-times_asked: 3
+times_asked: 4
 ---
 
 # env vs envFrom: how does a pod read ConfigMap and Secret keys as environment variables?
@@ -45,6 +45,8 @@ Same data, different form: variables vs files. Which one is right depends on **w
 | ConfigMap/Secret edited later | not seen until the pod is recreated | file updates (~1 min), except `subPath` |
 | Multi-line config files | awkward | natural |
 | Secret leaks via `env`, crash dumps, child processes | more exposed | less exposed |
+
+**Real world:** yes, Kubernetes supports either, so the choice is yours. But **the app decides**: Kubernetes only delivers the data. An app that reads `os.getenv("DB_PASSWORD")` needs a variable; nginx, which reads `/etc/nginx/conf.d/*.conf`, needs a file. Common practice: simple settings (mode, port, feature flags) as env vars; whole config files and certificates as volumes; passwords and tokens preferably as files (not visible in `env` output or crash dumps, and they update on rotation). Many images accept both, e.g. `POSTGRES_PASSWORD` or `POSTGRES_PASSWORD_FILE`.
 
 In the exam, **do exactly what the task says**: "as environment variables" → env/envFrom; "mounted at /path" or "as a file" → volume. The checker looks at that form only. In lab 02-02, verify.sh checks both the variables **and** the files `/etc/app/settings.ini` and `/etc/creds` (with `readOnly: true`), so envFrom alone fails Q3.
 
@@ -93,3 +95,4 @@ A missing ConfigMap/Secret or key → pod stuck in `CreateContainerConfigError`;
 - explain this yaml code (pod app: env, envFrom, volumeMounts, volumes) (2026-11-25)
 - I am confuse the part of env and volume and envFrom: is envFrom got from the volume mount and the volume? (2026-11-25)
 - So, alternatively we can use only envFrom instead of using volume and volume mount? (2026-11-25)
+- not in my lab, in the real world: can we use either env or volume? (2026-11-25)
