@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/tasks/configure-pod-container/configure-pod-con
 created: 2026-11-25
 updated: 2026-11-25
 last_asked: 2026-11-25
-times_asked: 2
+times_asked: 3
 ---
 
 # env vs envFrom: how does a pod read ConfigMap and Secret keys as environment variables?
@@ -34,6 +34,19 @@ Secret db-creds ──────envFrom.secretRef─────────�
 Only **volumes ↔ volumeMounts** are linked to each other (by `name`). env/envFrom have no link to them.
 
 Env vars are read **once, at container start**. Editing the ConfigMap later doesn't change them; the pod must be recreated. Mounted files do update, except with `subPath`.
+
+### Can envFrom replace a volume (or the other way round)?
+Same data, different form: variables vs files. Which one is right depends on **what the task or the app asks for**, not on which is shorter.
+
+| | env / envFrom (variables) | volume + volumeMount (files) |
+|---|---|---|
+| App reads | `$username` from its environment | `/etc/creds/username` from disk |
+| Keys like `settings.ini` (a dot) | **skipped**: not a valid variable name | fine: becomes the file `settings.ini` |
+| ConfigMap/Secret edited later | not seen until the pod is recreated | file updates (~1 min), except `subPath` |
+| Multi-line config files | awkward | natural |
+| Secret leaks via `env`, crash dumps, child processes | more exposed | less exposed |
+
+In the exam, **do exactly what the task says**: "as environment variables" → env/envFrom; "mounted at /path" or "as a file" → volume. The checker looks at that form only. In lab 02-02, verify.sh checks both the variables **and** the files `/etc/app/settings.ini` and `/etc/creds` (with `readOnly: true`), so envFrom alone fails Q3.
 
 ## How to find it in the exam
 1. `k explain pod.spec.containers.env.valueFrom` lists `configMapKeyRef`, `secretKeyRef`, `fieldRef`, `resourceFieldRef` (and `fileKeyRef`, new in recent versions).
@@ -79,3 +92,4 @@ A missing ConfigMap/Secret or key → pod stuck in `CreateContainerConfigError`;
 - env vs envFrom: how does a pod read ConfigMap and Secret keys as environment variables? (2026-11-25)
 - explain this yaml code (pod app: env, envFrom, volumeMounts, volumes) (2026-11-25)
 - I am confuse the part of env and volume and envFrom: is envFrom got from the volume mount and the volume? (2026-11-25)
+- So, alternatively we can use only envFrom instead of using volume and volume mount? (2026-11-25)
