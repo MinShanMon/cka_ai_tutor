@@ -1,0 +1,70 @@
+---
+question: "env vs envFrom: how does a pod read ConfigMap and Secret keys as environment variables?"
+domain: workloads-scheduling
+tags: env, envFrom, valueFrom, configMapKeyRef, secretKeyRef, configMapRef, secretRef, configmap, secret, environment variable
+k8s: "1.37"
+source: model + checked with k explain and --dry-run=server on the local v1.37.2 cluster (lab 02-02 objects)
+refs: https://kubernetes.io/docs/tasks/configure-pod-container/configure-pod-configmap/ , https://kubernetes.io/docs/concepts/configuration/secret/#using-secrets-as-environment-variables
+created: 2026-11-25
+updated: 2026-11-25
+last_asked: 2026-11-25
+times_asked: 1
+---
+
+# env vs envFrom: how does a pod read ConfigMap and Secret keys as environment variables?
+
+## Answer
+- **`env`** sets variables **one at a time**. You choose the variable name. The value is either literal (`value:`) or read from **one key** (`valueFrom.configMapKeyRef` / `valueFrom.secretKeyRef`, each with `name` + `key`).
+- **`envFrom`** imports **every key** of a ConfigMap (`configMapRef`) or Secret (`secretRef`) as variables, with the key names as variable names. Optional `prefix` is put in front of each name.
+
+| You need | Use |
+|---|---|
+| one key, under a name you choose (`MODE` ← `APP_MODE`) | `env` + `valueFrom.configMapKeyRef` / `secretKeyRef` |
+| all keys, names = key names | `envFrom` + `configMapRef` / `secretRef` |
+| a key as a **file** | a volume instead: [volume-vs-volumemount.md](../storage/volume-vs-volumemount.md) |
+
+Env vars are read **once, at container start**. Editing the ConfigMap later doesn't change them; the pod must be recreated. Mounted files do update, except with `subPath`.
+
+## How to find it in the exam
+1. `k explain pod.spec.containers.env.valueFrom` lists `configMapKeyRef`, `secretKeyRef`, `fieldRef`, `resourceFieldRef`.
+2. `k explain pod.spec.containers.env.valueFrom.configMapKeyRef` shows `name` and `key` (`key` is `-required-`).
+3. `k explain pod.spec.containers.envFrom` lists `configMapRef`, `prefix`, `secretRef`. Note it is a list: `- secretRef:`.
+4. Docs: kubernetes.io → Tasks → Configure Pods and Containers → Configure a Pod to Use a ConfigMap ("Define container environment variables using ConfigMap data", "Configure all key-value pairs in a ConfigMap as container environment variables").
+
+## Example
+```yaml
+    env:                       # list of single variables
+    - name: MODE               # variable name in the container (your choice)
+      valueFrom:
+        configMapKeyRef:
+          name: app-config     # which ConfigMap
+          key: APP_MODE        # which key in it
+    envFrom:                   # list of whole objects
+    - secretRef:
+        name: db-creds         # every key (username, password) → a variable
+    - configMapRef:
+        name: app-config
+      prefix: CFG_             # optional: CFG_APP_MODE, CFG_APP_PORT, ...
+```
+Note the naming: in env/envFrom a Secret is referenced with `name`. Only the **volume** `secret:` uses `secretName`.
+
+## Check
+```bash
+k exec app -n w02 -- env | grep -E 'MODE|username|password'
+k describe pod app -n w02 | grep -A6 Environment
+```
+A missing ConfigMap/Secret or key → pod stuck in `CreateContainerConfigError`; `k describe pod` Events name the missing one.
+
+## Exam traps
+- `env` is a list of `- name:` items; `valueFrom` sits next to `name`, not inside it.
+- Keys that aren't valid variable names (e.g. `settings.ini`) are **skipped** by envFrom, with a warning event. That's why files like settings.ini go in a volume.
+- Secret reference field: `name` in `secretKeyRef`/`secretRef`, `secretName` only in the volume.
+- Pods can't be edited in place for env/volumes/command. Delete and recreate: `k delete pod app -n w02 $now` then `k apply -f app.yaml`.
+
+## Related
+- Lab 02-02 ConfigMaps and Secrets, Q3
+- [volume-vs-volumemount.md](../storage/volume-vs-volumemount.md), [k-run-command-vs-args.md](k-run-command-vs-args.md)
+
+## Also asked as
+- env vs envFrom: how does a pod read ConfigMap and Secret keys as environment variables? (2026-11-25)
+- explain this yaml code (pod app: env, envFrom, volumeMounts, volumes) (2026-11-25)

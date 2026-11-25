@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/concepts/storage/volumes/ , https://kubernetes.
 created: 2026-11-25
 updated: 2026-11-25
 last_asked: 2026-11-25
-times_asked: 2
+times_asked: 3
 ---
 
 # What is a volume vs a volumeMount, and how do they connect?
@@ -180,3 +180,4 @@ k exec web -c web -- touch /etc/nginx/conf.d/x   # on a readOnly mount: "Read-on
 - What is a volume vs a volumeMount, and how do they connect? (2026-11-25)
 - Help me to explain about the volume and volume mount (2026-11-25)
 - can you show me what is look like in yaml for each type? (2026-11-25)
+- explain this yaml code (pod app volumes) (2026-11-25)
