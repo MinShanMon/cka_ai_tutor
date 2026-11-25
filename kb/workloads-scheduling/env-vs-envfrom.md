@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/tasks/configure-pod-container/configure-pod-con
 created: 2026-11-25
 updated: 2026-11-25
 last_asked: 2026-11-25
-times_asked: 1
+times_asked: 2
 ---
 
 # env vs envFrom: how does a pod read ConfigMap and Secret keys as environment variables?
@@ -22,6 +22,16 @@ times_asked: 1
 | one key, under a name you choose (`MODE` ← `APP_MODE`) | `env` + `valueFrom.configMapKeyRef` / `secretKeyRef` |
 | all keys, names = key names | `envFrom` + `configMapRef` / `secretRef` |
 | a key as a **file** | a volume instead: [volume-vs-volumemount.md](../storage/volume-vs-volumemount.md) |
+
+**Common confusion: envFrom does NOT come from the volume.** env, envFrom and volumes are three *independent* ways to read the same ConfigMap/Secret object. Each one goes straight to the object by its own `name`; none of them uses another. In lab 02-02 the Secret `db-creds` is read twice, separately: once by `envFrom.secretRef` (→ variables) and once by the volume `creds` (→ files). Deleting the volume would not remove the variables, and vice versa.
+
+```
+ConfigMap app-config ──env.valueFrom.configMapKeyRef (key APP_MODE)──► variable MODE
+                     └─volumes[cfg].configMap (items settings.ini)──► volumeMounts[cfg] ──► file /etc/app/settings.ini
+Secret db-creds ──────envFrom.secretRef──────────────────────────────► variables username, password
+                     └─volumes[creds].secret──────────────────────────► volumeMounts[creds] ──► files /etc/creds/username, password
+```
+Only **volumes ↔ volumeMounts** are linked to each other (by `name`). env/envFrom have no link to them.
 
 Env vars are read **once, at container start**. Editing the ConfigMap later doesn't change them; the pod must be recreated. Mounted files do update, except with `subPath`.
 
@@ -68,3 +78,4 @@ A missing ConfigMap/Secret or key → pod stuck in `CreateContainerConfigError`;
 ## Also asked as
 - env vs envFrom: how does a pod read ConfigMap and Secret keys as environment variables? (2026-11-25)
 - explain this yaml code (pod app: env, envFrom, volumeMounts, volumes) (2026-11-25)
+- I am confuse the part of env and volume and envFrom: is envFrom got from the volume mount and the volume? (2026-11-25)
