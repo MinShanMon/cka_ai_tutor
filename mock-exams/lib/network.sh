@@ -282,7 +282,7 @@ mt_corednshosts_setup() {
 }
 mt_corednshosts_verify() {
   check_retry "$2 -> $3" 60 sh -c "kubectl -n $1 exec client -- nslookup $2 | grep -q '$3'"
-  check "kubernetes.default still resolves" sh -c "kubectl -n $1 exec client -- nslookup kubernetes.default"
+  check "kubernetes.default still resolves" sh -c "kubectl -n $1 exec client -- nslookup kubernetes.default.svc.cluster.local"
 }
 mt_corednshosts_reset() {
   kubectl -n kube-system get cm cka-tutor-mock-coredns-backup >/dev/null 2>&1 || return 0
