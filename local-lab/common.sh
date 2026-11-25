@@ -24,12 +24,21 @@ vm_state() { case "$VM_TOOL" in
   multipass) multipass info "$1" 2>/dev/null | awk '/^State:/{print $2}';;
   lima) limactl list --format '{{.Status}}' "$1" 2>/dev/null;; esac; }
 vm_ip() { case "$VM_TOOL" in
-  multipass) multipass info "$1" 2>/dev/null | awk '/^IPv4:/{print $2; exit}';;
+  multipass) multipass info "$1" 2>/dev/null | awk '/^IPv4:/ && $2 ~ /^[0-9]+\./{print $2; exit}';;
   lima) limactl shell "$1" -- hostname -I 2>/dev/null | awk '{print $1}';; esac; }
 # vm_sh <vm> <script...>   (runs as root via stdin)
+# -d /: otherwise multipass cd's into the host cwd's mount path (e.g. ~/cka-tutor/local-lab), which fails
+# right after a VM restart while the mount is still coming up.
 vm_sh() { local n="$1"; shift; case "$VM_TOOL" in
-  multipass) multipass exec "$n" -- sudo bash -s <<<"$*";;
+  multipass) multipass exec -d / "$n" -- sudo bash -s <<<"$*";;
   lima) limactl shell "$n" sudo bash -s <<<"$*";; esac; }
+# sync_hosts: write every node's current IP into /etc/hosts on every node. Also into cloud-init's hosts
+# template, so VMs that still have manage_etc_hosts on (built before that fix) keep the entries on reboot.
+sync_hosts() {
+  local h="" n
+  for n in $NODES; do h="$h$(vm_ip "$n") $n\n"; done
+  for n in $NODES; do vm_sh "$n" "for f in /etc/hosts /etc/cloud/templates/hosts.debian.tmpl; do [ -f \$f ] || continue; sed -i -e '/ cka-/d' -e '/^127\.0\.1\.1 /d' \$f; printf '$h' >> \$f; done"; done
+}
 vm_stop()  { case "$VM_TOOL" in multipass) multipass stop "$@";; lima) for n in "$@"; do limactl stop "$n"; done;; esac; }
 vm_start() { case "$VM_TOOL" in multipass) multipass start "$@";; lima) for n in "$@"; do limactl start "$n"; done;; esac; }
 free_gb() { df -g "$HOME" | awk 'NR==2{print $4}'; }

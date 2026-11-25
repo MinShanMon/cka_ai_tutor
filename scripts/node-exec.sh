@@ -21,7 +21,7 @@ vmtool() {
 case "$(cka_env)" in
   local-mac)
     case "$(vmtool)" in
-      multipass) multipass exec "$node" -- sudo bash -s <<<"$cmd" ;;
+      multipass) multipass exec -d / "$node" -- sudo bash -s <<<"$cmd" ;;
       lima)      limactl shell "$node" sudo bash -s <<<"$cmd" ;;
     esac ;;
   *)

@@ -12,4 +12,5 @@ for n in $NODES; do
   info "snapshot $n.$SNAPSHOT saved"
 done
 info "starting VMs"; vm_start $NODES
+sync_hosts; "$LL/kubeconfig.sh" >/dev/null   # IPs can change on restart
 wait_api 120 && wait_nodes_ready 150 && info "cluster back up" || warn "cluster still starting: ./doctor.sh in a minute"

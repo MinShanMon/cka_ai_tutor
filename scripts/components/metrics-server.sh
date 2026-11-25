@@ -14,7 +14,7 @@ if ! kj -n kube-system deploy metrics-server '{.spec.template.spec.containers[0]
   kubectl -n kube-system patch deploy metrics-server --type=json \
     -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]' >/dev/null
 fi
-wait_deploy kube-system metrics-server 180 || die "metrics-server did not become ready"
+wait_deploy kube-system metrics-server 300 || die "metrics-server did not become ready"
 info "waiting for first metrics (up to 90s)"
 wait_for 90 kubectl top nodes || warn "metrics not available yet; retry 'kubectl top nodes' in a minute"
 info "metrics-server ready"

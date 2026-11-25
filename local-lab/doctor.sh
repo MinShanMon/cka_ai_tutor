@@ -25,8 +25,8 @@ nr=$(k get pods -A --no-headers 2>/dev/null | grep -vE 'Running|Completed' | gre
 k top nodes >/dev/null 2>&1 && ok "metrics-server (kubectl top)" || nok "kubectl top not working"
 k get sc local-path >/dev/null 2>&1 && ok "StorageClass local-path" || nok "no local-path StorageClass"
 k -n kube-system get ds calico-node >/dev/null 2>&1 && ok "Calico" || nok "Calico missing"
-if k run doctor-dns --rm -i --restart=Never --image=busybox:1.37 --command -- nslookup kubernetes.default >/dev/null 2>&1; then ok "cluster DNS"; else nok "cluster DNS lookup failed"; fi
-for n in $WORKERS; do vm_sh "$CP_NAME" "su - ubuntu -c 'ssh -o BatchMode=yes -o ConnectTimeout=5 $n true'" >/dev/null 2>&1 && ok "ssh $CP_NAME -> $n" || nok "ssh $CP_NAME -> $n"; done
+if k run doctor-dns --rm -i --restart=Never --image=busybox:1.37 --command -- nslookup kubernetes.default.svc.cluster.local >/dev/null 2>&1; then ok "cluster DNS"; else nok "cluster DNS lookup failed"; fi
+for n in $WORKERS; do vm_sh "$CP_NAME" "timeout 20 su - ubuntu -c 'ssh -o BatchMode=yes -o ConnectTimeout=5 $n true'" >/dev/null 2>&1 && ok "ssh $CP_NAME -> $n" || nok "ssh $CP_NAME -> $n"; done
 for n in $NODES; do u=$(vm_sh "$n" "df --output=pcent / | tail -1 | tr -d ' %'" 2>/dev/null); [ "${u:-100}" -lt 85 ] && ok "$n disk ${u}% used" || wrn "$n disk ${u:-?}% used"; done
 echo; [ $bad = 0 ] && info "healthy" || warn "problems found (see local-lab/README.md: Troubleshooting)"
 exit $bad

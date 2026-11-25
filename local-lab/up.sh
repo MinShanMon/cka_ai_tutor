@@ -22,24 +22,43 @@ pub=$(cat "$STATE/id_ed25519.pub"); key=$(base64 < "$STATE/id_ed25519" | tr -d '
 sed -e "s#__K8S_MINOR__#$K8S_VERSION#g" -e "s#__SSH_PUB__#$pub#" -e "s#__SSH_KEY_B64__#$key#" \
   "$LL/cloud-init/node.yaml.tmpl" > "$STATE/node.yaml"
 
-# ---- VMs (in parallel) ----
+# ---- VMs (staggered) ----
+# Launching all VMs at the same instant makes multipassd hand out the SAME MAC to each (one IP, exec hits the
+# wrong VM, TCP resets on image pulls). Start the next VM only once the previous one has its own IP;
+# cloud-init still runs on all of them in parallel.
 info "launching $NODES (Ubuntu $UBUNTU_IMAGE, Kubernetes $K8S_VERSION)"
-multipass launch "$UBUNTU_IMAGE" -n "$CP_NAME" -c "$CP_CPUS" -m "$CP_MEM" -d "$DISK" --cloud-init "$STATE/node.yaml" --timeout 1200 >"$STATE/launch-$CP_NAME.log" 2>&1 &
-for w in $WORKERS; do
-  multipass launch "$UBUNTU_IMAGE" -n "$w" -c "$W_CPUS" -m "$W_MEM" -d "$DISK" --cloud-init "$STATE/node.yaml" --timeout 1200 >"$STATE/launch-$w.log" 2>&1 &
+for n in $NODES; do
+  if [ "$n" = "$CP_NAME" ]; then c=$CP_CPUS; mem=$CP_MEM; else c=$W_CPUS; mem=$W_MEM; fi
+  multipass launch "$UBUNTU_IMAGE" -n "$n" -c "$c" -m "$mem" -d "$DISK" --cloud-init "$STATE/node.yaml" --timeout 1200 >"$STATE/launch-$n.log" 2>&1 &
+  i=0; until [ -n "$(vm_ip "$n")" ]; do i=$((i+1)); [ $i -gt 120 ] && die "$n got no IP after 10 min: see $STATE/launch-$n.log"; sleep 5; done
+  info "$n up at $(vm_ip "$n")"
 done
 wait || true
 for n in $NODES; do vm_exists "$n" || die "launch of $n failed: see $STATE/launch-$n.log"; done
+ips=$(for n in $NODES; do vm_ip "$n"; done)
+[ "$(echo "$ips" | sort -u | grep -c .)" -eq "$(echo $NODES | wc -w | tr -d ' ')" ] \
+  || die "VMs share an IP (duplicate MAC from Multipass): $(echo $ips). Run ./down.sh -y && ./up.sh"
 info "waiting for cloud-init on all nodes"
-for n in $NODES; do multipass exec "$n" -- cloud-init status --wait >/dev/null 2>&1 || warn "cloud-init on $n reported an error"; done
+# Poll instead of 'cloud-init status --wait' (that can hang forever, e.g. after the Mac sleeps). Max ~20 min per node.
+for n in $NODES; do
+  i=0
+  while :; do
+    s=$(multipass exec -d / "$n" -- cloud-init status 2>/dev/null | awk '/^status:/{print $2}') || true
+    case "$s" in
+      done) break;;
+      error|degraded) die "cloud-init failed on $n: multipass exec $n -- cloud-init status --long   (then ./down.sh -y && ./up.sh)";;
+    esac
+    i=$((i+1)); [ $i -gt 120 ] && die "cloud-init on $n still '${s:-unknown}' after 20 min (multipass exec $n -- sudo tail -50 /var/log/cloud-init-output.log)"
+    sleep 10
+  done
+done
 for n in $NODES; do
   vm_sh "$n" 'command -v kubeadm >/dev/null && systemctl is-active -q containerd' || die "node prep failed on $n (multipass exec $n -- sudo cat /var/log/cloud-init-output.log)"
   vm_sh "$n" 'test ! -f /etc/cka-lab.warn' || warn "$n: $(vm_sh "$n" 'cat /etc/cka-lab.warn')"
 done
 
 # ---- /etc/hosts so nodes can 'ssh cka-w1' ----
-hosts=""; for n in $NODES; do hosts="$hosts$(vm_ip "$n") $n\n"; done
-for n in $NODES; do vm_sh "$n" "sed -i '/ cka-/d' /etc/hosts; printf '$hosts' >> /etc/hosts"; done
+sync_hosts
 
 # ---- kubeadm init ----
 CPIP=$(vm_ip "$CP_NAME")

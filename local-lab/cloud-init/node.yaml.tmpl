@@ -3,6 +3,9 @@
 package_update: true
 packages: [apt-transport-https, ca-certificates, curl, gpg, jq, socat, conntrack, ipvsadm, vim, bash-completion, openssl]
 ssh_authorized_keys: ["__SSH_PUB__"]
+# Multipass vendor-data sets manage_etc_hosts: true, which rewrites /etc/hosts on every boot and drops the
+# cka-* node entries (so 'ssh cka-w1' breaks after snapshot/restore). User-data wins over vendor-data.
+manage_etc_hosts: false
 write_files:
   - path: /etc/modules-load.d/k8s.conf
     content: |
@@ -37,13 +40,9 @@ write_files:
         LogLevel ERROR
   - path: /etc/profile.d/cka.sh
     content: |
+      # exam-like: alias k + completion only; $do/$now/vim are typed by the student
       alias k=kubectl
-      export do="--dry-run=client -o yaml"
-      export now="--force --grace-period=0"
       if [ -n "$BASH_VERSION" ] && command -v kubectl >/dev/null; then source <(kubectl completion bash); complete -o default -F __start_kubectl k; fi
-  - path: /etc/vim/vimrc.local
-    content: |
-      set tabstop=2 shiftwidth=2 softtabstop=2 expandtab autoindent
 runcmd:
   - swapoff -a
   - sed -i -E '/^[^#].*[[:space:]]swap[[:space:]]/ s/^/#/' /etc/fstab
@@ -62,6 +61,7 @@ runcmd:
   - apt-mark hold kubelet kubeadm kubectl
   - mkdir -p /etc/containerd && containerd config default > /etc/containerd/config.toml
   - sed -i 's/SystemdCgroup = false/SystemdCgroup = true/' /etc/containerd/config.toml
-  - grep -q 'SystemdCgroup = true' /etc/containerd/config.toml || echo "WARN: SystemdCgroup not set" > /etc/cka-lab.warn
+  # no ": " in plain list items: YAML would read it as a key/value map and cloud-init drops ALL of runcmd
+  - grep -q 'SystemdCgroup = true' /etc/containerd/config.toml || echo 'WARN - SystemdCgroup not set' > /etc/cka-lab.warn
   - systemctl restart containerd && systemctl enable containerd kubelet
   - chown -R ubuntu:ubuntu /home/ubuntu/.ssh
