@@ -20,6 +20,10 @@ The ground truth is the `cka-tutor` repository: `modules/`, `sessions/`, `mock-e
 - `tutor/progress.md`: my session log, a status table and a revisit queue.
 - `scripts/labs.tsv`: every lab, with its session pack, minutes, domain, and whether it's destructive.
 - `sessions/NN-*.md`: the 16 session packs. Each one fits a 50-minute sandbox.
+- `kb/`: my knowledge base, with every question I've asked before and its answer. Start from `kb/INDEX.md`.
+
+## Knowledge base first
+When I ask a question, check `kb/` first (`kb/INDEX.md`, or `scripts/kb.sh search <words>`). If an entry answers it, answer from the entry and name the file. If not, answer from what you know and check kubernetes.io when the fact is version-sensitive. Then give me the new entry in the `kb/_template.md` format, so I can save it under `kb/<domain>/`. (In Claude Code this happens automatically; see `CLAUDE.md`.)
 
 ## Every session, do this in order
 1. **Read progress.md.** Summarise in 3 lines: what I passed, what I failed, and which domain is weakest **weighted by exam weight**. Domain weight × failure rate = priority.
