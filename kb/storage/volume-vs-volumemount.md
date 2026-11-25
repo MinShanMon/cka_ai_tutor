@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/concepts/storage/volumes/ , https://kubernetes.
 created: 2026-11-25
 updated: 2026-11-25
 last_asked: 2026-11-25
-times_asked: 3
+times_asked: 4
 ---
 
 # What is a volume vs a volumeMount, and how do they connect?
@@ -154,6 +154,36 @@ Each pair: the entry under `spec.volumes`, then the entry under `containers[].vo
       readOnly: true
 ```
 
+## Where do the files actually live?
+Not in a folder you created, and not on every node. The chain for a ConfigMap/Secret volume:
+
+```
+kubectl create cm/secret ──► API server ──► etcd            (the real data: an API object, not a file)
+                                   │
+          pod scheduled to node X  ▼
+kubelet on node X fetches the object and writes it to:
+  /var/lib/kubelet/pods/<pod-UID>/volumes/kubernetes.io~configmap/<volume-name>/   (disk)
+  /var/lib/kubelet/pods/<pod-UID>/volumes/kubernetes.io~secret/<volume-name>/      (tmpfs = RAM, never on disk)
+                                   │
+                                   ▼  bind mount
+inside the container: <mountPath>, e.g. /etc/app/settings.ini
+```
+
+- Only the node **running the pod** has the files: `k get pod -o wide` → NODE. Other nodes have nothing.
+- The folder is named by the pod's **UID**: `k get pod app -o jsonpath='{.metadata.uid}'`.
+- Inside it, each key is a symlink → `..data` → a timestamped folder. On a ConfigMap change the kubelet writes a new folder and swaps `..data` atomically: that is how mounted files update.
+- When the pod is deleted, the folder is deleted. The original file you used in `kubectl create cm --from-file=~/cka-labs/w02/settings.ini` is not used after creation: its content was copied into the ConfigMap.
+- No pod using the volume → no files anywhere. Searching the node for `settings.ini` finds nothing until a pod with that volume runs there.
+
+Seen on the lab cluster (v1.37.2): pod on cka-w2 → `/var/lib/kubelet/pods/539b2afd-…/volumes/kubernetes.io~projected/kube-api-access-6nxlt/` with `ca.crt`, `namespace`, `token` → `..data/…`, mounted as tmpfs.
+
+```bash
+k get pod app -n w02 -o wide                                      # which node
+k get pod app -n w02 -o jsonpath='{.metadata.uid}'                # the pod UID
+ssh <node> sudo ls /var/lib/kubelet/pods/<UID>/volumes/           # kubernetes.io~configmap, ~secret, ~projected
+k exec app -n w02 -- ls -la /etc/app                              # the same files, seen from inside
+```
+
 ## Check
 ```bash
 k describe pod web | grep -A3 Mounts:        # "/usr/share/nginx/html from shared (rw)", "(ro)" when readOnly
@@ -181,3 +211,4 @@ k exec web -c web -- touch /etc/nginx/conf.d/x   # on a readOnly mount: "Read-on
 - Help me to explain about the volume and volume mount (2026-11-25)
 - can you show me what is look like in yaml for each type? (2026-11-25)
 - explain this yaml code (pod app volumes) (2026-11-25)
+- where does the file exist when using volumes? I checked, it is not under the node. Where is it from? (2026-11-25)
