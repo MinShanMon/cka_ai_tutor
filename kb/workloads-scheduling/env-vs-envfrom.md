@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/tasks/configure-pod-container/configure-pod-con
 created: 2026-11-25
 updated: 2026-11-25
 last_asked: 2026-11-25
-times_asked: 4
+times_asked: 5
 ---
 
 # env vs envFrom: how does a pod read ConfigMap and Secret keys as environment variables?
@@ -34,6 +34,26 @@ Secret db-creds ──────envFrom.secretRef─────────�
 Only **volumes ↔ volumeMounts** are linked to each other (by `name`). env/envFrom have no link to them.
 
 Env vars are read **once, at container start**. Editing the ConfigMap later doesn't change them; the pod must be recreated. Mounted files do update, except with `subPath`.
+
+### Use cases, side by side
+| Use case | Tool | Snippet |
+|---|---|---|
+| fixed value | `env` + `value` | `- {name: LOG_LEVEL, value: debug}` |
+| one key, **renamed** | `env` + `configMapKeyRef` / `secretKeyRef` | `MODE` ← key `APP_MODE` |
+| pick **a few** keys from a big object | `env`, one entry per key | `DB_PASSWORD` ← `db-creds/password` |
+| pod's own info (name, namespace, node, IP) | `env` + `fieldRef` (downward API) | `POD_NAME` ← `metadata.name`, `NODE_NAME` ← `spec.nodeName` |
+| container's own limits | `env` + `resourceFieldRef` | `MEM_LIMIT` ← `limits.memory` |
+| **all** keys, names unchanged (12-factor app) | `envFrom` | `- configMapRef: {name: app-config}` |
+| all keys, avoid name clashes | `envFrom` + `prefix` | `CFG_APP_MODE`, `CFG_APP_PORT` |
+| object may not exist yet | `optional: true` on the ref | pod starts without it |
+| a whole config file / certificate | volume `configMap` / `secret` | `/etc/app/settings.ini` |
+| secret that rotates, app re-reads it | volume | file updates, env doesn't |
+| pod labels/annotations as files | volume `downwardAPI` | `/etc/podinfo/labels` |
+| several objects in one folder | volume `projected` | see volume-vs-volumemount |
+
+Order: if the same name appears in `envFrom` and `env`, **`env` wins**. Between two `envFrom` sources, the later one wins.
+
+All of the above passed `--dry-run=server` together on v1.37.2.
 
 ### Can envFrom replace a volume (or the other way round)?
 Same data, different form: variables vs files. Which one is right depends on **what the task or the app asks for**, not on which is shorter.
@@ -96,3 +116,4 @@ A missing ConfigMap/Secret or key → pod stuck in `CreateContainerConfigError`;
 - I am confuse the part of env and volume and envFrom: is envFrom got from the volume mount and the volume? (2026-11-25)
 - So, alternatively we can use only envFrom instead of using volume and volume mount? (2026-11-25)
 - not in my lab, in the real world: can we use either env or volume? (2026-11-25)
+- can you explain me more about env, envFrom and volume different use cases? (2026-11-25)
