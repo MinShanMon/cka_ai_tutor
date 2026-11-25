@@ -3,12 +3,12 @@ question: "env vs envFrom: how does a pod read ConfigMap and Secret keys as envi
 domain: workloads-scheduling
 tags: env, envFrom, valueFrom, configMapKeyRef, secretKeyRef, configMapRef, secretRef, configmap, secret, environment variable
 k8s: "1.37"
-source: model + checked with k explain and --dry-run=server on the local v1.37.2 cluster (lab 02-02 objects)
+source: model + checked with k explain and --dry-run=server on the local v1.37.2 cluster (lab 02-02 objects); exam-wording cues from model
 refs: https://kubernetes.io/docs/tasks/configure-pod-container/configure-pod-configmap/ , https://kubernetes.io/docs/concepts/configuration/secret/#using-secrets-as-environment-variables
 created: 2026-11-25
 updated: 2026-11-25
 last_asked: 2026-11-25
-times_asked: 5
+times_asked: 6
 ---
 
 # env vs envFrom: how does a pod read ConfigMap and Secret keys as environment variables?
@@ -70,6 +70,26 @@ Same data, different form: variables vs files. Which one is right depends on **w
 
 In the exam, **do exactly what the task says**: "as environment variables" → env/envFrom; "mounted at /path" or "as a file" → volume. The checker looks at that form only. In lab 02-02, verify.sh checks both the variables **and** the files `/etc/app/settings.ini` and `/etc/creds` (with `readOnly: true`), so envFrom alone fails Q3.
 
+## Reading the exam task: which words pick the field
+The words "env var" don't decide it: `env` and `envFrom` **both** make env vars. Ask: **does the task give the variable a name?**
+- Task names the variable (`MODE`) → `env`, one entry per name.
+- Task names only the object ("all keys of `db-creds`") → `envFrom`.
+- Task gives a path ("mounted at", "as the file") → volume + volumeMount.
+
+| Task wording | Field |
+|---|---|
+| "env var `MODE` from key `APP_MODE` of ConfigMap `app-config`" | `env` + `valueFrom.configMapKeyRef` |
+| "env var `DB_PASS` from key `password` of Secret `db-creds`" | `env` + `valueFrom.secretKeyRef` |
+| "env var `LOG_LEVEL` with value `debug`" | `env` + `value` |
+| "**all keys** of …", "every key", "load the whole ConfigMap/Secret as env vars" | `envFrom` + `configMapRef` / `secretRef` |
+| "… with prefix `CFG_`" | `envFrom` + `prefix` |
+| "**mounted** at `/path`", "as the file `/path`", "available at `/path`" | volume + volumeMount |
+| "read-only" | `readOnly: true` on the volumeMount |
+
+The object type, not the wording, picks `configMap…` vs `secret…`.
+
+Lab 02-02 Q3 decoded: bullet 1 says "env var" and is **`env`** (variable `MODE` is named); bullet 2 says "env vars" and is **`envFrom`** ("all keys", no names); bullets 3 and 4 say "mounted" and are **volumes** (bullet 4 adds `readOnly: true`).
+
 ## How to find it in the exam
 1. `k explain pod.spec.containers.env.valueFrom` lists `configMapKeyRef`, `secretKeyRef`, `fieldRef`, `resourceFieldRef` (and `fileKeyRef`, new in recent versions).
 2. `k explain pod.spec.containers.env.valueFrom.configMapKeyRef` shows `name` and `key` (`key` is `-required-`).
@@ -117,3 +137,4 @@ A missing ConfigMap/Secret or key → pod stuck in `CreateContainerConfigError`;
 - So, alternatively we can use only envFrom instead of using volume and volume mount? (2026-11-25)
 - not in my lab, in the real world: can we use either env or volume? (2026-11-25)
 - can you explain me more about env, envFrom and volume different use cases? (2026-11-25)
+- when we see env var, we use envFrom? when we see env, we use env? (exam wording, lab 02-02 Q3) (2026-11-25)
