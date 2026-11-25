@@ -7,7 +7,9 @@ export do="--dry-run=client -o yaml"
 export now="--force --grace-period=0"
 echo 'set ts=2 sw=2 sts=2 et ai' >> ~/.vimrc
 ```
-`k` and completion are already set up on the exam hosts (LF Exam Tips). On each new host you `ssh` into, re-check that the alias works.
+`k` and completion are already set up on the exam hosts (LF Exam Tips). `$do`, `$now` and the vim line are **not**: you type them. Each `ssh` to a task host is a new shell, so the exports don't carry over: run them again there (check with `echo $do`), or type `--dry-run=client -o yaml` in full. If `$do` is empty, `k run … $do` **creates the real object**.
+
+The practice sandbox is set up the same way (only `k` + completion), so type this block at the start of every session.
 
 ## Per task
 1. **Copy the `kubectl config use-context ...` line first.** Running a task on the wrong cluster scores 0.

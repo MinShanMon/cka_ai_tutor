@@ -61,9 +61,10 @@ cat > "$RC" <<RCEOF
 # cka-tutor shell setup (bash + zsh)
 export CKA_ROOT="$CKA_ROOT"
 export PATH="\$HOME/.local/bin:\$CKA_ROOT/scripts:\$PATH"
+# Same as the exam hosts: only alias k + completion are preset.
+# \$do, \$now and vim settings are NOT preset: type them yourself, like on exam day
+# (see docs/exam-day-tactics.md "First 2 minutes").
 alias k=kubectl
-export do="--dry-run=client -o yaml"
-export now="--force --grace-period=0"
 if [ -n "\${BASH_VERSION:-}" ]; then
   source <(kubectl completion bash) 2>/dev/null
   complete -o default -F __start_kubectl k
@@ -79,18 +80,23 @@ RCEOF
 add_line() { # file line
   touch "$1"; grep -qF "$2" "$1" || printf '\n%s\n' "$2" >> "$1"
 }
-VIMRC_BLOCK='set tabstop=2 shiftwidth=2 softtabstop=2 expandtab autoindent " cka-tutor'
 if [ "$ENV" != "local-mac" ] || [ "$INSTALL_RC" = 1 ]; then
   add_line "$HOME/.bashrc" "[ -f \"$RC\" ] && source \"$RC\"  # cka-tutor"
   [ "$ENV" = "local-mac" ] && add_line "$HOME/.zshrc" "[ -f \"$RC\" ] && source \"$RC\"  # cka-tutor"
-  add_line "$HOME/.vimrc" "$VIMRC_BLOCK"
-  add_line "$HOME/.vimrc" 'autocmd FileType yaml setlocal ts=2 sts=2 sw=2 expandtab " cka-tutor'
-  info "shell setup installed: alias k, completion, \$do, \$now, vim (ts=2 sw=2 expandtab)"
+  info "shell setup installed: alias k + completion (exam-like; set \$do, \$now, vim yourself)"
 else
   info "Mac: shell setup written to $RC (not added to your dotfiles)."
   echo "     Load it now:      source $RC"
   echo "     Or permanently:   ./bootstrap.sh --install-rc"
 fi
+
+cat <<'TIPS'
+  Exam-like shell: only `k` + completion are preset. Type your own setup, as on exam day:
+    export do="--dry-run=client -o yaml"
+    export now="--force --grace-period=0"
+    echo 'set ts=2 sw=2 sts=2 et ai' >> ~/.vimrc
+TIPS
+echo
 
 # ---- timer ----
 if [ "$ENV" = "sandbox" ]; then
