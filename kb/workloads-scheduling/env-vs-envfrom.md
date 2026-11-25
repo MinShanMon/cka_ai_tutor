@@ -26,7 +26,7 @@ times_asked: 1
 Env vars are read **once, at container start**. Editing the ConfigMap later doesn't change them; the pod must be recreated. Mounted files do update, except with `subPath`.
 
 ## How to find it in the exam
-1. `k explain pod.spec.containers.env.valueFrom` lists `configMapKeyRef`, `secretKeyRef`, `fieldRef`, `resourceFieldRef`.
+1. `k explain pod.spec.containers.env.valueFrom` lists `configMapKeyRef`, `secretKeyRef`, `fieldRef`, `resourceFieldRef` (and `fileKeyRef`, new in recent versions).
 2. `k explain pod.spec.containers.env.valueFrom.configMapKeyRef` shows `name` and `key` (`key` is `-required-`).
 3. `k explain pod.spec.containers.envFrom` lists `configMapRef`, `prefix`, `secretRef`. Note it is a list: `- secretRef:`.
 4. Docs: kubernetes.io → Tasks → Configure Pods and Containers → Configure a Pod to Use a ConfigMap ("Define container environment variables using ConfigMap data", "Configure all key-value pairs in a ConfigMap as container environment variables").
