@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/concepts/storage/volumes/ , https://kubernetes.
 created: 2026-11-25
 updated: 2026-11-26
 last_asked: 2026-11-26
-times_asked: 5
+times_asked: 6
 ---
 
 # What is a volume vs a volumeMount, and how do they connect?
@@ -210,6 +210,7 @@ k exec web -c web -- touch /etc/nginx/conf.d/x   # on a readOnly mount: "Read-on
 ```
 
 ## Exam traps
+- A misspelled key is rejected by strict decoding: `strict decoding error: unknown field "spec.containers[0].volumeMount"`. The field is plural: `volumeMounts` (and `volumes`). The error's path tells you where to look: `spec.containers[0]` = the first container. Fix it with `k explain pod.spec.containers | grep -A1 -i '^  volume'`.
 - A name that doesn't match is rejected: `spec.containers[0].volumeMounts[0].name: Not found: "cache"`. Run `k apply -f pod.yaml --dry-run=server` to catch it.
 - `volumes` goes under `spec`, next to `containers`, not inside a container. `volumeMounts` goes inside each container. Both are lists, so entries start with `-`.
 - Secret volumes use `secretName`, ConfigMap volumes use `name`.
@@ -231,3 +232,4 @@ k exec web -c web -- touch /etc/nginx/conf.d/x   # on a readOnly mount: "Read-on
 - explain this yaml code (pod app volumes) (2026-11-25)
 - where does the file exist when using volumes? I checked, it is not under the node. Where is it from? (2026-11-25)
 - According to the question, settings.ini is file or what? it tell to mount but it never tell the type like secret db-creds. (2026-11-26)
+- k apply --dry-run=server: strict decoding error: unknown field "spec.containers[0].volumeMount" (2026-11-26)

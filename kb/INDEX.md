@@ -25,7 +25,7 @@ _No entries yet._
 | Question | Tags | Asked | Last asked |
 |---|---|---|---|
 | [What is a PV (PersistentVolume), and how does it relate to a PVC and a StorageClass?](storage/what-is-pv.md) | pv, persistentvolume, pvc, persistentvolumeclaim, storageclass, accessModes, reclaimPolicy, binding, hostPath | 1 | 2026-11-25 |
-| [What is a volume vs a volumeMount, and how do they connect?](storage/volume-vs-volumemount.md) | volume, volumes, volumemount, volumeMounts, mountPath, readOnly, subPath, items, emptydir, hostpath, configmap, secret, persistentvolumeclaim, pvc | 5 | 2026-11-26 |
+| [What is a volume vs a volumeMount, and how do they connect?](storage/volume-vs-volumemount.md) | volume, volumes, volumemount, volumeMounts, mountPath, readOnly, subPath, items, emptydir, hostpath, configmap, secret, persistentvolumeclaim, pvc | 6 | 2026-11-26 |
 
 ## troubleshooting
 
