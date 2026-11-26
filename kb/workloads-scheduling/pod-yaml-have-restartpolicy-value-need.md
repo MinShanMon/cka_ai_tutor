@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#restart-
 created: 2026-11-26
 updated: 2026-11-26
 last_asked: 2026-11-26
-times_asked: 2
+times_asked: 3
 ---
 
 # Why does a pod YAML have restartPolicy, and which value do I need?
@@ -33,6 +33,29 @@ What the API enforces (checked on v1.37.2):
 - Job / CronJob template: **only `OnFailure` or `Never`** → `Required value: valid values: "OnFailure", "Never"`. `k create job` writes `Never`.
 
 Since 1.28 there's also a **container-level** `restartPolicy`. On an init container, `restartPolicy: Always` makes it a **sidecar**: it starts before the app containers and keeps running next to them.
+
+## Why it exists: what goes wrong in each case
+When a container's process stops, Kubernetes can't tell whether that's a **problem** (crash) or the **plan** (work finished). `restartPolicy` is how you tell it. If you leave it out, you get `Always` ("every stop is a problem, start it again").
+
+| Case | Leave it out (= `Always`) | Wrong explicit choice | Right choice |
+|---|---|---|---|
+| Web server (nginx) crashes at 3 a.m. | ✅ restarted in ~10 s, site back | `Never`: pod stays `Error`, site down until a human notices | leave it out (better: a Deployment) |
+| One-time script (backup, DB migration), exits 0 | ❌ runs **again and again** (10 s … 5 min apart, forever); status flips `Completed` ↔ `CrashLoopBackOff`; a migration or e-mail runs many times | | `Never` (better: a Job) |
+| Script that can fail for a moment (DB not ready yet), exit 1 | ❌ retries, but **also re-runs after it succeeds** | `Never`: fails once, nobody retries | `OnFailure` |
+| Quick test pod: `k run t --image=busybox:1.37 -- nslookup kubernetes` | ❌ prints, exits, restarted, `CrashLoopBackOff`; `k logs` only shows the last run, and you have to clean it up | | `--restart=Never` → `Completed`, read the logs once |
+| Pod with a liveness probe | ✅ probe kills it, it comes back | `Never`: the first probe failure leaves the pod `Failed` for good | leave it out |
+| Job / CronJob | can't: the API **rejects** `Always` (`Required value: valid values: "OnFailure", "Never"`); `k create job` writes `Never` | `OnFailure`: when `backoffLimit` is hit the pod is deleted, so the logs are gone | `Never` if you need to debug, `OnFailure` for fewer pods |
+| Deployment / StatefulSet / DaemonSet | ✅ `Always` is the only allowed value | `Never`/`OnFailure`: rejected (`supported values: "Always"`) | leave it out |
+
+Decision:
+```
+Does the program stop by itself when its work is done?
+├─ No  (server, sleep 3600, agent)  → leave it out (Always) → usually a Deployment
+└─ Yes (script, test, migration)
+     ├─ should a failure be retried?  yes → OnFailure   no → Never
+     └─ for real work, use a Job: it counts retries (backoffLimit) and records success
+```
+Exam wording: "runs once", "should not be restarted", "temporary pod" → `--restart=Never`. Nothing said about restarts + a long-running process → leave the default.
 
 ## In detail
 
@@ -141,3 +164,4 @@ k -n w02 get pod app        # RESTARTS column; CrashLoopBackOff = Always + a con
 ## Also asked as
 - why we need to restart policy in yaml? (2026-11-26)
 - Explain me more about restartPolicy in detail. (2026-11-26)
+- you should explain me like why we use restart policy, what will happen if don't use on specific case. (2026-11-26)
