@@ -20,8 +20,8 @@ Two things still happen, so practise them anyway:
 - **Steps inside one task build on each other.** "Create ConfigMap X from file F. Then create pod P that mounts it at /path." The second step says "it", meaning the object from step 1.
 - **The object already exists.** "ConfigMap `web-conf` exists in namespace `prod`. Mount it…", or a troubleshooting task where you have to find what's there. Then `k describe cm` or `k get cm,secret` is how you learn the keys.
 
-Lab 02-02 Q3 is **less explicit than a typical exam task**: it names the key `settings.ini` but not the ConfigMap, and expects you to remember Q1. A typical exam phrasing would be closer to:
-> Mount the key `settings.ini` of ConfigMap `app-config` as the file `/etc/app/settings.ini`.
+Lab 02-02 Q3 used to be **less explicit than a typical exam task**: it named the key `settings.ini` but not the ConfigMap, and expected you to remember Q1. It now uses the exam-style wording:
+> key `settings.ini` of ConfigMap `app-config` mounted as the file `/etc/app/settings.ini`
 
 | Wording you see | What it means |
 |---|---|

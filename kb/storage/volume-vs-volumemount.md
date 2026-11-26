@@ -53,7 +53,7 @@ ConfigMap and Secret volumes: by default **every key becomes a file** in `mountP
 | Live updates when the ConfigMap changes | yes (after the kubelet sync, ~1 min) | **no** |
 
 ### The task says "mount file X" but doesn't name the volume type
-Then the type is already decided by **where X lives in the cluster**. Find the object that holds a key named X. Lab 02-02 example: "`settings.ini` mounted as the file `/etc/app/settings.ini`" names no type, but Q1 created ConfigMap `app-config` with `--from-file=…/settings.ini`, which made `settings.ini` a **key** of that ConfigMap. So the volume is `configMap: name: app-config`, with `items` picking that one key.
+Then the type is already decided by **where X lives in the cluster**. Find the object that holds a key named X. Lab 02-02 example (old wording, since made explicit): "`settings.ini` mounted as the file `/etc/app/settings.ini`" named no type, but Q1 created ConfigMap `app-config` with `--from-file=…/settings.ini`, which made `settings.ini` a **key** of that ConfigMap. So the volume is `configMap: name: app-config`, with `items` picking that one key.
 
 ```
 ~/cka-labs/w02/settings.ini  (on your laptop / the exam host, NOT on the nodes)
