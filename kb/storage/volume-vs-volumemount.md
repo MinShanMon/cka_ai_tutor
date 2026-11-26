@@ -6,9 +6,9 @@ k8s: "1.37"
 source: model + checked with k explain and --dry-run=server on the local v1.37.2 cluster
 refs: https://kubernetes.io/docs/concepts/storage/volumes/ , https://kubernetes.io/docs/tasks/configure-pod-container/configure-pod-configmap/#add-configmap-data-to-a-volume
 created: 2026-11-25
-updated: 2026-11-25
-last_asked: 2026-11-25
-times_asked: 4
+updated: 2026-11-26
+last_asked: 2026-11-26
+times_asked: 5
 ---
 
 # What is a volume vs a volumeMount, and how do they connect?
@@ -51,6 +51,23 @@ ConfigMap and Secret volumes: by default **every key becomes a file** in `mountP
 | What you write | `items: [{key: nginx.conf, path: nginx.conf}]` | `mountPath: /etc/web/nginx.conf` + `subPath: nginx.conf` |
 | Other files in `mountPath` | hidden: the whole directory is replaced | kept: only that one file is added |
 | Live updates when the ConfigMap changes | yes (after the kubelet sync, ~1 min) | **no** |
+
+### The task says "mount file X" but doesn't name the volume type
+Then the type is already decided by **where X lives in the cluster**. Find the object that holds a key named X. Lab 02-02 example: "`settings.ini` mounted as the file `/etc/app/settings.ini`" names no type, but Q1 created ConfigMap `app-config` with `--from-file=…/settings.ini`, which made `settings.ini` a **key** of that ConfigMap. So the volume is `configMap: name: app-config`, with `items` picking that one key.
+
+```
+~/cka-labs/w02/settings.ini  (on your laptop / the exam host, NOT on the nodes)
+        │  k create cm app-config --from-file=…   ← content is copied once
+        ▼
+ConfigMap app-config, data key "settings.ini"     ← the pod reads from HERE
+        │  volume: configMap app-config, items: key settings.ini → path settings.ini
+        ▼
+/etc/app/settings.ini inside the container
+```
+
+- It can't be `hostPath`: that reads a path on the **node** running the pod, and the file was never on the nodes.
+- The task names the type for `db-creds` ("Secret `db-creds`") only because that object is mounted whole. For one file, it names the **key**, and you look up which object holds it.
+- How to find it: `k -n w02 describe cm app-config` lists the keys under `Data` (`APP_MODE`, `APP_PORT`, `settings.ini`). If you don't know which object holds it: `k -n w02 get cm,secret -o yaml | grep -E '^    (settings\.ini|name):'`. The key's line appears just before that object's `name:`.
 
 ## How to find it in the exam
 `k run` and `k create deploy` have no volume flags (`k run --help | grep -ic volume` prints `0`). Generate with `$do`, then add the volume by hand, using explain:
@@ -199,6 +216,7 @@ k exec web -c web -- touch /etc/nginx/conf.d/x   # on a readOnly mount: "Read-on
 - Mounting over an existing directory hides what the image had there. Mount at `/etc/app`, never at `/etc`.
 - `subPath` mounts don't get ConfigMap/Secret updates. Use `items` when live updates matter.
 - ConfigMap and Secret files are read-only anyway, but if the task says "read-only", set `readOnly: true` on the mount. Checkers read that field.
+- "Mount file X" with no type named: X is a key in an existing ConfigMap/Secret. Find it with `k describe cm`. Don't reach for `hostPath`: the file you passed to `--from-file` isn't on the nodes.
 - `emptyDir` is deleted with the pod, not with the container. A restarted container still sees the data.
 
 ## Related
@@ -212,3 +230,4 @@ k exec web -c web -- touch /etc/nginx/conf.d/x   # on a readOnly mount: "Read-on
 - can you show me what is look like in yaml for each type? (2026-11-25)
 - explain this yaml code (pod app volumes) (2026-11-25)
 - where does the file exist when using volumes? I checked, it is not under the node. Where is it from? (2026-11-25)
+- According to the question, settings.ini is file or what? it tell to mount but it never tell the type like secret db-creds. (2026-11-26)
