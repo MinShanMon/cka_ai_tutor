@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/concepts/storage/volumes/ , https://kubernetes.
 created: 2026-11-25
 updated: 2026-11-26
 last_asked: 2026-11-26
-times_asked: 6
+times_asked: 7
 ---
 
 # What is a volume vs a volumeMount, and how do they connect?
@@ -233,3 +233,4 @@ k exec web -c web -- touch /etc/nginx/conf.d/x   # on a readOnly mount: "Read-on
 - where does the file exist when using volumes? I checked, it is not under the node. Where is it from? (2026-11-25)
 - According to the question, settings.ini is file or what? it tell to mount but it never tell the type like secret db-creds. (2026-11-26)
 - k apply --dry-run=server: strict decoding error: unknown field "spec.containers[0].volumeMount" (2026-11-26)
+- same strict decoding error again: unknown field "spec.containers[0].volumeMount" (line not fixed yet) (2026-11-26)
