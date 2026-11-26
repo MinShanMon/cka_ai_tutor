@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/tasks/manage-kubernetes-objects/update-api-obje
 created: 2026-11-26
 updated: 2026-11-26
 last_asked: 2026-11-26
-times_asked: 1
+times_asked: 2
 ---
 
 # What does kubectl patch do, e.g. k patch cm release -p '{"data":{"version":"2.0"}}'?
@@ -81,3 +81,4 @@ Lab 02-02 wants `true/1.0`. `/2.0` means the CM wasn't immutable and the test pa
 
 ## Also asked as
 - what is this cli do? k -n w02 patch cm release -p '{"data":{"version":"2.0"}}' (2026-11-26)
+- what is the purpose of q4? (2026-11-26)
