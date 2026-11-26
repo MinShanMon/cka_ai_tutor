@@ -13,7 +13,7 @@ _No entries yet._
 |---|---|---|---|
 | [env vs envFrom: how does a pod read ConfigMap and Secret keys as environment variables?](workloads-scheduling/env-vs-envfrom.md) | env, envFrom, valueFrom, configMapKeyRef, secretKeyRef, configMapRef, secretRef, configmap, secret, environment variable | 6 | 2026-11-25 |
 | [k run: when do the words after -- go into command: and when into args:?](workloads-scheduling/k-run-command-vs-args.md) | kubectl run, command, args, kubectl create, job, cronjob, deployment, container | 1 | 2026-11-25 |
-| [Why does a pod YAML have restartPolicy, and which value do I need?](workloads-scheduling/pod-yaml-have-restartpolicy-value-need.md) | restartpolicy, restart policy, pod, always, onfailure, never, job, cronjob, deployment, crashloopbackoff, kubectl run, sidecar | 1 | 2026-11-26 |
+| [Why does a pod YAML have restartPolicy, and which value do I need?](workloads-scheduling/pod-yaml-have-restartpolicy-value-need.md) | restartpolicy, restart policy, pod, always, onfailure, never, job, cronjob, deployment, crashloopbackoff, kubectl run, sidecar | 2 | 2026-11-26 |
 
 ## services-networking
 

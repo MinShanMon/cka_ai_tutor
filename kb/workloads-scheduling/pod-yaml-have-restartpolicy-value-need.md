@@ -3,12 +3,12 @@ question: "Why does a pod YAML have restartPolicy, and which value do I need?"
 domain: workloads-scheduling
 tags: restartpolicy, restart policy, pod, always, onfailure, never, job, cronjob, deployment, crashloopbackoff, kubectl run, sidecar
 k8s: "1.37"
-source: model + checked on the local v1.37.2 cluster (k explain, --dry-run=server)
-refs: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#restart-policy
+source: model + web + checked on the local v1.37.2 cluster (k explain, --dry-run=server, demo pods)
+refs: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#restart-policy, https://kubernetes.io/docs/concepts/workloads/controllers/job/#handling-pod-and-container-failures
 created: 2026-11-26
 updated: 2026-11-26
 last_asked: 2026-11-26
-times_asked: 1
+times_asked: 2
 ---
 
 # Why does a pod YAML have restartPolicy, and which value do I need?
@@ -33,6 +33,64 @@ What the API enforces (checked on v1.37.2):
 - Job / CronJob template: **only `OnFailure` or `Never`** → `Required value: valid values: "OnFailure", "Never"`. `k create job` writes `Never`.
 
 Since 1.28 there's also a **container-level** `restartPolicy`. On an init container, `restartPolicy: Always` makes it a **sidecar**: it starts before the app containers and keeps running next to them.
+
+## In detail
+
+### What each value does (demo on v1.37.2, each container ran `sleep 2; exit N`)
+| Pod | Exit | After 45 s | Phase | RESTARTS |
+|---|---|---|---|---|
+| `Always` | 0 | `Completed`, restarted anyway | `Running` | 2 |
+| `OnFailure` | 0 | `Completed` | `Succeeded` | 0 |
+| `OnFailure` | 1 | restarting | `Running` | 3 |
+| `Never` | 0 | `Completed` | `Succeeded` | 0 |
+| `Never` | 1 | `Error` | `Failed` | 0 |
+
+`Always` restarts even after **success**, so a bare pod with `Always` never reaches `Succeeded`.
+The phase only becomes `Succeeded`/`Failed` when the policy says "don't restart".
+
+### Back-off (CrashLoopBackOff)
+- The delay between restarts starts at 10 s and doubles each time (10 → 20 → 40 → 80 → 160 → **300 s cap**).
+- The delay resets after the container runs **10 min** without problems.
+- `KubeletCrashLoopBackOffMax` (beta, on since v1.35): a node can lower the cap with `crashLoopBackOff.maxContainerRestartPeriod` (1s–300s) in the kubelet config.
+- `ReduceDefaultCrashLoopBackOffDecay` (alpha since v1.33, off): 1 s start, 60 s cap.
+
+### Who restarts what
+- The **kubelet** restarts **containers** inside the same pod (same name, IP, node, volumes). RESTARTS counts this.
+- The kubelet never recreates a pod or moves it to another node. A **controller** (ReplicaSet, Job) does that, as a new pod with a new name.
+- A failed **liveness probe** makes the kubelet kill the container, and then `restartPolicy` decides. With `Never`, a liveness failure leaves the pod `Failed`.
+
+### Init containers and sidecars
+- Regular init containers follow the pod policy, except that they are always retried until they succeed, unless the policy is `Never`. With `Never`, one init failure fails the pod.
+- `initContainers[].restartPolicy: Always` makes a **sidecar**. It ignores the pod policy, starts before the app containers and keeps running next to them.
+
+### Container-level policy for regular containers (`ContainerRestartRules`, beta, on since v1.35)
+`containers[].restartPolicy` overrides the pod value for one container. `restartPolicyRules` restarts only on given exit codes. If you set rules, you must set the container `restartPolicy` too. Rules are checked in order and the first match wins.
+```yaml
+spec:
+  restartPolicy: Never
+  containers:
+  - name: c
+    image: busybox:1.37
+    command: [sh, -c, 'sleep 2; exit 42']
+    restartPolicy: Never          # required when restartPolicyRules is set
+    restartPolicyRules:
+    - action: Restart             # only allowed action
+      exitCodes:
+        operator: In              # In | NotIn
+        values: [42]
+```
+Demo: exit 42 → restarted (RESTARTS 2 after 45 s). Any other code → stays stopped.
+`k explain pod.spec.containers.restartPolicyRules` shows it. This is niche for the CKA; know that it exists.
+
+### Jobs: OnFailure vs Never (demo: `exit 1`, `backoffLimit: 2`)
+| Job template | What happens | Result |
+|---|---|---|
+| `Never` | each failure → **new pod** | 3 failed pods left, `status.failed: 3`, `BackoffLimitExceeded` |
+| `OnFailure` | the **same pod** restarts in place | `BackoffLimitExceeded`, and the pod is **deleted**, so its logs are gone |
+
+- The default `backoffLimit` is 6, and retries use the same 10 s doubling back-off.
+- Use `Never` when you need the failed pods' logs to debug.
+- `podFailurePolicy` requires `Never`: `only "Never" is supported when podFailurePolicy is specified`.
 
 ## How to find it in the exam
 1. `k run --help | grep -A1 -- '--restart='` returns
@@ -72,6 +130,8 @@ k -n w02 get pod app        # RESTARTS column; CrashLoopBackOff = Always + a con
 - A `sleep 3600` pod with `Always` restarts after an hour anyway. That's expected, not a bug.
 - You can't change `restartPolicy` on a running pod (`Forbidden: pod updates may not change fields other than …`). Delete with `--force --grace-period=0` and apply again.
 - `k run --rm -it … --restart=Never` is the usual quick test pod (e.g. DNS lookups). It's deleted when you exit the shell.
+- A Job with `OnFailure` deletes its pod when it hits `backoffLimit`, so `k logs` has nothing left. Use `Never` to keep the failed pods.
+- `Always` + a command that finishes (`echo hi`) = CrashLoopBackOff even though exit code is 0.
 
 ## Related
 - Lab 02-02 ConfigMaps and Secrets, Q3: the `app` pod crash-looping shows `Always` at work.
@@ -80,3 +140,4 @@ k -n w02 get pod app        # RESTARTS column; CrashLoopBackOff = Always + a con
 
 ## Also asked as
 - why we need to restart policy in yaml? (2026-11-26)
+- Explain me more about restartPolicy in detail. (2026-11-26)
