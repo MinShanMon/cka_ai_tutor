@@ -15,7 +15,7 @@ _No entries yet._
 | [Is metadata.namespace in the YAML enough to create a pod in another namespace?](workloads-scheduling/metadata-namespace-yaml-enough-create-pod-another-namespace.md) | namespace, metadata.namespace, -n, --namespace, context, configmap, secret, pod, apply, createcontainerconfigerror, failedmount | 1 | 2026-11-26 |
 | [k run: when do the words after -- go into command: and when into args:?](workloads-scheduling/k-run-command-vs-args.md) | kubectl run, command, args, kubectl create, job, cronjob, deployment, container | 1 | 2026-11-25 |
 | [What does kubectl patch do, e.g. k patch cm release -p '{"data":{"version":"2.0"}}'?](workloads-scheduling/kubectl-patch-e-g-k-patch-cm-release-p-data-version-2-0.md) | kubectl patch, patch, configmap, immutable, merge patch, strategic merge patch, json patch, --type, -p | 2 | 2026-11-26 |
-| [What is an immutable ConfigMap (or Secret), and why would you use one?](workloads-scheduling/immutable-configmap-secret-would-use-one.md) | immutable, configmap, cm, secret, immutable: true, kubelet watch, versioned configmap | 1 | 2026-11-26 |
+| [What is an immutable ConfigMap (or Secret), and why would you use one?](workloads-scheduling/immutable-configmap-secret-would-use-one.md) | immutable, configmap, cm, secret, immutable: true, kubelet watch, versioned configmap | 2 | 2026-11-26 |
 | [Why does a pod YAML have restartPolicy, and which value do I need?](workloads-scheduling/pod-yaml-have-restartpolicy-value-need.md) | restartpolicy, restart policy, pod, always, onfailure, never, job, cronjob, deployment, crashloopbackoff, kubectl run, sidecar | 3 | 2026-11-26 |
 
 ## services-networking
