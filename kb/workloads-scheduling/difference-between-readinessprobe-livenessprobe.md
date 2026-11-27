@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#containe
 created: 2026-11-26
 updated: 2026-11-27
 last_asked: 2026-11-27
-times_asked: 3
+times_asked: 4
 ---
 
 # What is the difference between a readinessProbe and a livenessProbe?
@@ -83,6 +83,10 @@ There is **no field that holds the 60**. The budget is two fields multiplied: `f
 | 10 | 6 | 60s | default period; up to ~10s wasted after the app is up |
 | 1 | 60 | 60s | fine, but more probe traffic |
 
+Why not just `periodSeconds: 60`? `periodSeconds` is the **gap between checks**, not a total wait. The first check runs almost right away (`initialDelaySeconds` defaults to 0):
+- `periodSeconds: 60` + default `failureThreshold: 3` → budget 3 × 60 = **180s**, not 60. And `slow` is up at ~25s, but the next check is at t=60, so it sits `0/1` for about 35s for nothing.
+- `periodSeconds: 60` + `failureThreshold: 1` → budget 60s on paper, but the **first** check at t≈0 fails, and 1 failure = kill. It restarts at once and loops forever.
+
 Any pair that multiplies to 60 is correct. A smaller `periodSeconds` just notices the app is up sooner. The budget is a **maximum**: the probe stops as soon as it passes once (≈25s for `slow`).
 
 ## Check
@@ -115,3 +119,4 @@ k get endpointslices -l kubernetes.io/service-name=<svc>                       #
 - explain readinessProbe livenessProbe (2026-11-26)
 - why question need to update starup? normally what i understand is liveness and readiness will wait startup? (2026-11-27)
 - quesiton told 60s but answer is periodSeconds 5 failureThreshold 12, i confuse (2026-11-27)
+- I still don't understand why can't use periodSeconds to 60? (2026-11-27)
