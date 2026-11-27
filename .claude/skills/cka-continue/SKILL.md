@@ -1,6 +1,8 @@
 ---
 name: cka-continue
 description: Resume CKA study from wherever the user left off, in any new chat. Reads the lab session state on disk (~/.cka-tutor/session), checks the real cluster for the current lab, tells the user which task questions are done and which are left, and teaches the remaining ones (explanation, how to find the answer with --help and k explain, the finished file with comments, and a check). When the lab is complete it records the result and sets up the next lab. Use when the user says "done", "continue", "check my progress", "where am I", "what's next", "I finished the lab", or opens a new chat about their CKA labs without saying which lab they are on.
+model: opus
+effort: high
 ---
 
 # CKA continue

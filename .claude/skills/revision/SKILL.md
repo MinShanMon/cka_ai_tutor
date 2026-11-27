@@ -1,7 +1,9 @@
 ---
 name: revision
-description: Quick revision sheet for one CKA session pack. When the user types "/revision session 01" (or "/revision 01", "/revision" for the current pack), list every concept and every CLI command of that pack's labs in short form, with no long explanations. It covers the core concepts, the commands per task question, the YAML fields to remember, the exam traps, the user's own KB questions for those labs and a short self-test. Read-only: it never sets up labs or touches the cluster.
+description: Quick revision sheet for one CKA session pack. When the user types "/revision session 01" (or "/revision 01", "/revision" for the current pack), list every concept and every CLI command of that pack's labs in short form, with no long explanations. It covers the core concepts, the commands per task question, the YAML fields to remember, the exam traps, the user's own KB questions for those labs and a short self-test. It is read-only and never sets up labs or touches the cluster.
 argument-hint: session <NN>
+model: sonnet
+effort: medium
 ---
 
 # CKA revision
