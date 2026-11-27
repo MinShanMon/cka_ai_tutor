@@ -6,9 +6,9 @@ k8s: "1.37"
 source: model + checked on the local v1.37.2 cluster (k explain, --dry-run=server)
 refs: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#container-probes, https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
 created: 2026-11-26
-updated: 2026-11-26
-last_asked: 2026-11-26
-times_asked: 1
+updated: 2026-11-27
+last_asked: 2026-11-27
+times_asked: 2
 ---
 
 # What is the difference between a readinessProbe and a livenessProbe?
@@ -86,6 +86,7 @@ k get endpointslices -l kubernetes.io/service-name=<svc>                       #
 ## Exam traps
 - **Pod `Running` but `READY 0/1`** is a readiness failure, not a crash. The Service has no endpoints for it, so curl to the Service fails. Look at `describe` events, not logs first.
 - **`RESTARTS` climbing with no app error in the logs** often means a bad liveness probe (wrong port or path, or too short a delay). Fix the probe, don't just raise the replicas.
+- "Liveness and readiness wait for startup" is only true **if a startupProbe exists**. `k explain …startupProbe` says *"If specified, no other probes are executed until this completes"*. Without one, liveness starts at `initialDelaySeconds` (default 0) right after the container starts. In lab 02-03 `slow` (boot 25s, liveness 5s × 2 = 10s), that kills the pod before it ever opens :8080: 100+ restarts. The kubelet can't know an app is "still starting" unless you tell it with a startupProbe.
 - Liveness without a startup probe on a slow app causes a **restart storm**. Add a `startupProbe` and don't loosen liveness.
 - `successThreshold` must be **1** for liveness and startup. The API rejects other values: `livenessProbe.successThreshold: Invalid value: 2: must be 1` (checked with `--dry-run=server` on v1.37.2).
 - Probes on a bare **Pod** can't be updated (`k explain` says *"Cannot be updated"*). Delete and recreate it, or edit the Deployment template, which rolls out new pods.
@@ -100,3 +101,4 @@ k get endpointslices -l kubernetes.io/service-name=<svc>                       #
 
 ## Also asked as
 - explain readinessProbe livenessProbe (2026-11-26)
+- why question need to update starup? normally what i understand is liveness and readiness will wait startup? (2026-11-27)
