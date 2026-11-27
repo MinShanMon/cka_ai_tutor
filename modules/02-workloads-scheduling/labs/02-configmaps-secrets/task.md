@@ -12,6 +12,6 @@
 3. Pod `app` (image `busybox:1.37`, command `sleep 3600`) that has:
    - env var `MODE`, taken from key `APP_MODE` of `app-config`
    - **all** keys of `db-creds` as env vars (`username`, `password`)
-   - `settings.ini` mounted as the file `/etc/app/settings.ini`
+   - key `settings.ini` of ConfigMap `app-config` mounted as the file `/etc/app/settings.ini`
    - Secret `db-creds` mounted read-only at `/etc/creds`
 4. ConfigMap `release` with `version=1.0` that **can't be changed** after creation.

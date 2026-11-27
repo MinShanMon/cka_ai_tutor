@@ -13,4 +13,4 @@
 4. Pod `defaults` (busybox:1.37, `sleep 3600`) with **no** resources section. Look at what it receives.
 5. Pod `guaranteed` (busybox:1.37, `sleep 3600`) in QoS class **Guaranteed**, using `cpu: 100m`, `memory: 64Mi`.
 6. Try to create pod `huge` requesting `cpu: 2`. It must be rejected. Write the word in the error that names the policy that rejected it (`LimitRange` or `ResourceQuota`) to `~/cka-answers/w07-rejected-by.txt`.
-7. Write the quota's **used** `requests.cpu` after steps 3–5 to `~/cka-answers/w07-used-cpu.txt`, exactly as `kubectl describe quota` shows it.
+7. Write the **used** `requests.cpu` of ResourceQuota `team-quota` after steps 3–5 to `~/cka-answers/w07-used-cpu.txt`, exactly as `kubectl describe quota` shows it.

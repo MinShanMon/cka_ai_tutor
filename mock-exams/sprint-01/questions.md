@@ -13,7 +13,7 @@ kubectl config use-context cluster3
 In namespace `s1-1`:
 - Create ServiceAccount `deployer`.
 - Create Role `deployer-role` that allows `get`, `list`, `create`, `update` on `deployments`.
-- Bind them with RoleBinding `deployer-rb`.
+- Bind Role `deployer-role` to ServiceAccount `deployer` with RoleBinding `deployer-rb`.
 - Write the output of `kubectl auth can-i delete deployments -n s1-1 --as=system:serviceaccount:s1-1:deployer` to `~/cka-answers/s1-1.txt`.
 
 ## Task 2 · 8% · Workloads & Scheduling
@@ -42,7 +42,7 @@ In namespace `s1-4`, pod `db` (label `app=db`) listens on TCP 5432. Create Netwo
 ```bash
 kubectl config use-context cluster1
 ```
-Create PersistentVolume `s1-5-pv` with 1Gi, `ReadWriteOnce`, reclaim policy `Retain`, StorageClass `manual` and hostPath `/mnt/s1-5`. In namespace `s1-5`, create PVC `s1-5-pvc` (500Mi, RWO, class `manual`) and pod `storage-pod` (nginx:1.30-alpine) that mounts it at `/usr/share/nginx/html`.
+Create PersistentVolume `s1-5-pv` with 1Gi, `ReadWriteOnce`, reclaim policy `Retain`, StorageClass `manual` and hostPath `/mnt/s1-5`. In namespace `s1-5`, create PVC `s1-5-pvc` (500Mi, RWO, class `manual`) and pod `storage-pod` (nginx:1.30-alpine) that mounts PVC `s1-5-pvc` at `/usr/share/nginx/html`.
 
 ## Task 6 · 14% · Troubleshooting
 

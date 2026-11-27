@@ -13,7 +13,7 @@ kubectl config use-context cluster1
 In namespace `m1b-1`:
 - Create ConfigMap `app-cfg` with `LEVEL=debug`.
 - Create Secret `app-sec` with `DB_PASS=Pa55w0rd`.
-- Create pod `cfg-pod` (busybox:1.37, `sleep 3600`) with env var `LOG_LEVEL` from ConfigMap key `LEVEL`, and **all** keys of the Secret as env vars. Also mount the ConfigMap at `/config`.
+- Create pod `cfg-pod` (busybox:1.37, `sleep 3600`) with env var `LOG_LEVEL` from key `LEVEL` of ConfigMap `app-cfg`, and **all** keys of Secret `app-sec` as env vars. Also mount ConfigMap `app-cfg` at `/config`.
 
 ## Task 2 · 10% · Cluster Architecture
 
@@ -34,7 +34,7 @@ In namespace `m1b-3`, Service `store` (port 80) exists. Create Ingress `store-in
 ```bash
 kubectl config use-context cluster1
 ```
-Create StorageClass `m1b-sc` (provisioner `rancher.io/local-path`, `volumeBindingMode: WaitForFirstConsumer`, reclaim `Delete`). In namespace `m1b-4`, create PVC `data` (200Mi, RWO) using that class, and pod `user` (busybox:1.37, `sleep 3600`) mounting it at `/data`. The PVC must become Bound.
+Create StorageClass `m1b-sc` (provisioner `rancher.io/local-path`, `volumeBindingMode: WaitForFirstConsumer`, reclaim `Delete`). In namespace `m1b-4`, create PVC `data` (200Mi, RWO) using StorageClass `m1b-sc`, and pod `user` (busybox:1.37, `sleep 3600`) mounting PVC `data` at `/data`. The PVC must become Bound.
 
 ## Task 5 · 10% · Workloads & Scheduling
 
@@ -55,7 +55,7 @@ In namespace `m1b-6`, create Gateway `gw` (GatewayClass `traefik`, listener `htt
 ```bash
 kubectl config use-context cluster3
 ```
-A Kustomize base is in `~/cka-labs/m1b-7/base`. Create an overlay in `~/cka-labs/m1b-7/overlay` that deploys it into namespace `m1b-7` with name prefix `mock-`, **2** replicas and the label `env=mock`. Apply it with `kubectl apply -k`.
+A Kustomize base is in `~/cka-labs/m1b-7/base`. Create an overlay in `~/cka-labs/m1b-7/overlay` that deploys it into namespace `m1b-7` with name prefix `mock-`, **2** replicas of Deployment `web` and the label `env=mock`. Apply it with `kubectl apply -k`.
 
 ## Task 8 · 15% · Troubleshooting
 

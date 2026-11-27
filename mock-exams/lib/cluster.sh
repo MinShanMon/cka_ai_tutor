@@ -5,7 +5,7 @@ mt_rbacsa_q() { cat <<Q
 In namespace \`$1\`:
 - Create ServiceAccount \`deployer\`.
 - Create Role \`deployer-role\` that allows \`get\`, \`list\`, \`create\`, \`update\` on \`deployments\`.
-- Bind them with RoleBinding \`deployer-rb\`.
+- Bind Role \`deployer-role\` to ServiceAccount \`deployer\` with RoleBinding \`deployer-rb\`.
 - Write the output of \`kubectl auth can-i delete deployments -n $1 --as=system:serviceaccount:$1:deployer\` to \`~/cka-answers/$1.txt\`.
 Q
 }
@@ -48,7 +48,7 @@ S
 }
 
 mt_saclusterrole_q() { cat <<Q
-In namespace \`$1\`, create ServiceAccount \`monitor\`. Give it read access (\`get\`, \`list\`, \`watch\`) to **nodes** through ClusterRole \`$1-node-viewer\` and ClusterRoleBinding \`$1-node-viewer\`. Make Deployment \`agent\` (it already exists) use this ServiceAccount.
+In namespace \`$1\`, create ServiceAccount \`monitor\`. Give it read access (\`get\`, \`list\`, \`watch\`) to **nodes** through ClusterRole \`$1-node-viewer\` and ClusterRoleBinding \`$1-node-viewer\`. Make Deployment \`agent\` (it already exists) use ServiceAccount \`monitor\`.
 Q
 }
 mt_saclusterrole_setup() {
@@ -160,7 +160,7 @@ S
 }
 
 mt_kustomize_q() { cat <<Q
-A Kustomize base is in \`~/cka-labs/$1/base\`. Create an overlay in \`~/cka-labs/$1/overlay\` that deploys it into namespace \`$1\` with name prefix \`mock-\`, **2** replicas and the label \`env=mock\`. Apply it with \`kubectl apply -k\`.
+A Kustomize base is in \`~/cka-labs/$1/base\`. Create an overlay in \`~/cka-labs/$1/overlay\` that deploys it into namespace \`$1\` with name prefix \`mock-\`, **2** replicas of Deployment \`web\` and the label \`env=mock\`. Apply it with \`kubectl apply -k\`.
 Q
 }
 mt_kustomize_setup() {

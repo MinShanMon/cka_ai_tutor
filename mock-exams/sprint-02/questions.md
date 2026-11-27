@@ -13,14 +13,14 @@ kubectl config use-context cluster1
 In namespace `s2-1`:
 - Create ConfigMap `app-cfg` with `LEVEL=debug`.
 - Create Secret `app-sec` with `DB_PASS=Pa55w0rd`.
-- Create pod `cfg-pod` (busybox:1.37, `sleep 3600`) with env var `LOG_LEVEL` from ConfigMap key `LEVEL`, and **all** keys of the Secret as env vars. Also mount the ConfigMap at `/config`.
+- Create pod `cfg-pod` (busybox:1.37, `sleep 3600`) with env var `LOG_LEVEL` from key `LEVEL` of ConfigMap `app-cfg`, and **all** keys of Secret `app-sec` as env vars. Also mount ConfigMap `app-cfg` at `/config`.
 
 ## Task 2 · 10% · Cluster Architecture
 
 ```bash
 kubectl config use-context cluster3
 ```
-In namespace `s2-2`, create ServiceAccount `monitor`. Give it read access (`get`, `list`, `watch`) to **nodes** through ClusterRole `s2-2-node-viewer` and ClusterRoleBinding `s2-2-node-viewer`. Make Deployment `agent` (it already exists) use this ServiceAccount.
+In namespace `s2-2`, create ServiceAccount `monitor`. Give it read access (`get`, `list`, `watch`) to **nodes** through ClusterRole `s2-2-node-viewer` and ClusterRoleBinding `s2-2-node-viewer`. Make Deployment `agent` (it already exists) use ServiceAccount `monitor`.
 
 ## Task 3 · 12% · Services & Networking
 
@@ -41,7 +41,7 @@ In namespace `s2-4`, create Gateway `gw` (GatewayClass `traefik`, listener `http
 ```bash
 kubectl config use-context cluster1
 ```
-Create StorageClass `s2-fast` (provisioner `rancher.io/local-path`, `volumeBindingMode: WaitForFirstConsumer`, reclaim `Delete`). In namespace `s2-5`, create PVC `data` (200Mi, RWO) using that class, and pod `user` (busybox:1.37, `sleep 3600`) mounting it at `/data`. The PVC must become Bound.
+Create StorageClass `s2-fast` (provisioner `rancher.io/local-path`, `volumeBindingMode: WaitForFirstConsumer`, reclaim `Delete`). In namespace `s2-5`, create PVC `data` (200Mi, RWO) using StorageClass `s2-fast`, and pod `user` (busybox:1.37, `sleep 3600`) mounting PVC `data` at `/data`. The PVC must become Bound.
 
 ## Task 6 · 10% · Troubleshooting
 

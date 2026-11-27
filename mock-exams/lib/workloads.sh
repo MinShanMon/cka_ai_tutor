@@ -44,7 +44,7 @@ mt_cmenv_q() { cat <<Q
 In namespace \`$1\`:
 - Create ConfigMap \`app-cfg\` with \`LEVEL=debug\`.
 - Create Secret \`app-sec\` with \`DB_PASS=Pa55w0rd\`.
-- Create pod \`cfg-pod\` (busybox:1.37, \`sleep 3600\`) with env var \`LOG_LEVEL\` from ConfigMap key \`LEVEL\`, and **all** keys of the Secret as env vars. Also mount the ConfigMap at \`/config\`.
+- Create pod \`cfg-pod\` (busybox:1.37, \`sleep 3600\`) with env var \`LOG_LEVEL\` from key \`LEVEL\` of ConfigMap \`app-cfg\`, and **all** keys of Secret \`app-sec\` as env vars. Also mount ConfigMap \`app-cfg\` at \`/config\`.
 Q
 }
 mt_cmenv_setup() { reset_ns "$1"; }
@@ -143,7 +143,7 @@ S
 }
 
 mt_nodeselector_q() { cat <<Q
-Label the **first worker node** (\`kubectl get nodes\`) with \`$2\`. In namespace \`$1\`, create pod \`pinned\` (nginx:1.30-alpine) that can **only** run on nodes with that label.
+Label the **first worker node** (\`kubectl get nodes\`) with \`$2\`. In namespace \`$1\`, create pod \`pinned\` (nginx:1.30-alpine) that can **only** run on nodes with the label \`$2\`.
 Q
 }
 mt_nodeselector_setup() { reset_ns "$1"; k=${2%%=*}; for n in $(kubectl get nodes -l "$k" -o name); do kubectl label "$n" "$k"- >/dev/null; done; }
@@ -163,7 +163,7 @@ S
 }
 
 mt_taint_q() { cat <<Q
-Taint the **first worker node** with \`$2:NoSchedule\`. In namespace \`$1\`, create pod \`tolerant\` (busybox:1.37, \`sleep 3600\`) that tolerates that taint and is pinned to that node by \`kubernetes.io/hostname\`. **Leave the taint in place.**
+Taint the **first worker node** with \`$2:NoSchedule\`. In namespace \`$1\`, create pod \`tolerant\` (busybox:1.37, \`sleep 3600\`) that tolerates the taint \`$2:NoSchedule\` and is pinned to the first worker node by \`kubernetes.io/hostname\`. **Leave the taint in place.**
 Q
 }
 mt_taint_setup() { reset_ns "$1"; kubectl taint node "$(first_worker)" "${2%%=*}"- >/dev/null 2>&1 || true; }
@@ -205,7 +205,7 @@ S
 
 mt_antiaff_q() { cat <<Q
 Create PriorityClass \`$1-high\` (value 500000). In namespace \`$1\`, create Deployment \`ha\` (nginx:1.30-alpine, 2 replicas, label \`app=ha\`) that:
-- uses that PriorityClass
+- uses PriorityClass \`$1-high\`
 - never puts two replicas on the same node
 - tolerates the control-plane taint
 Q

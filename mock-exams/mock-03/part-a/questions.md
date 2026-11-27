@@ -17,7 +17,7 @@ In namespace `m3a-1`, set Deployment `web`'s rolling update to `maxSurge: 2` and
 ```bash
 kubectl config use-context cluster3
 ```
-In namespace `m3a-2`, create ServiceAccount `monitor`. Give it read access (`get`, `list`, `watch`) to **nodes** through ClusterRole `m3a-2-node-viewer` and ClusterRoleBinding `m3a-2-node-viewer`. Make Deployment `agent` (it already exists) use this ServiceAccount.
+In namespace `m3a-2`, create ServiceAccount `monitor`. Give it read access (`get`, `list`, `watch`) to **nodes** through ClusterRole `m3a-2-node-viewer` and ClusterRoleBinding `m3a-2-node-viewer`. Make Deployment `agent` (it already exists) use ServiceAccount `monitor`.
 
 ## Task 3 · 12% · Troubleshooting
 
@@ -38,7 +38,7 @@ In namespace `m3a-4`, StatefulSet `db` (3 replicas, `serviceName: db`) has no Se
 ```bash
 kubectl config use-context cluster1
 ```
-Create StorageClass `m3a-5-default` (provisioner `rancher.io/local-path`, `WaitForFirstConsumer`) and make it the **only** default class. In namespace `m3a-5`, a PVC `nocls` (100Mi, RWO) created **without** `storageClassName` must get this class and be Bound to pod `user` (busybox:1.37, `sleep 3600`).
+Create StorageClass `m3a-5-default` (provisioner `rancher.io/local-path`, `WaitForFirstConsumer`) and make it the **only** default class. In namespace `m3a-5`, create PVC `nocls` (100Mi, RWO) **without** `storageClassName`. It must get StorageClass `m3a-5-default`. Create pod `user` (busybox:1.37, `sleep 3600`) mounting PVC `nocls` at `/data`, so the PVC becomes Bound.
 
 ## Task 6 · 14% · Troubleshooting
 
@@ -67,7 +67,7 @@ In namespace `m3a-8`, Services `a` and `b` exist. Create Ingress `ab` (class `tr
 kubectl config use-context cluster1
 ```
 Create PriorityClass `m3a-9-high` (value 500000). In namespace `m3a-9`, create Deployment `ha` (nginx:1.30-alpine, 2 replicas, label `app=ha`) that:
-- uses that PriorityClass
+- uses PriorityClass `m3a-9-high`
 - never puts two replicas on the same node
 - tolerates the control-plane taint
 

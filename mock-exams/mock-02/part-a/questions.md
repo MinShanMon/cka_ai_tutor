@@ -59,12 +59,12 @@ CSR `bob` is waiting (key and CSR are in `~/cka-labs/m2a-7/`). Approve it and sa
 ```bash
 kubectl config use-context cluster2
 ```
-In namespace `m2a-8`, Gateway `gw` exists. Create HTTPRoute `split` for host `split.m2a.test` that sends **70%** of traffic to `v1:80` and **30%** to `v2:80`.
+In namespace `m2a-8`, Gateway `gw` exists. Create HTTPRoute `split` for host `split.m2a.test` that sends **70%** of traffic to Service `v1:80` and **30%** to Service `v2:80`.
 
 ## Task 9 · 12% · Workloads & Scheduling
 
 ```bash
 kubectl config use-context cluster1
 ```
-Taint the **first worker node** with `env=prod:NoSchedule`. In namespace `m2a-9`, create pod `tolerant` (busybox:1.37, `sleep 3600`) that tolerates that taint and is pinned to that node by `kubernetes.io/hostname`. **Leave the taint in place.**
+Taint the **first worker node** with `env=prod:NoSchedule`. In namespace `m2a-9`, create pod `tolerant` (busybox:1.37, `sleep 3600`) that tolerates the taint `env=prod:NoSchedule` and is pinned to the first worker node by `kubernetes.io/hostname`. **Leave the taint in place.**
 

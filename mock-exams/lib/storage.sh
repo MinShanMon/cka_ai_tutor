@@ -4,7 +4,7 @@
 _pv_del() { kubectl patch pv "$1" -p '{"metadata":{"finalizers":null}}' >/dev/null 2>&1 || true; kubectl delete pv "$1" --ignore-not-found --wait=false >/dev/null; }
 
 mt_pvpvc_q() { cat <<Q
-Create PersistentVolume \`$1-pv\` with 1Gi, \`ReadWriteOnce\`, reclaim policy \`Retain\`, StorageClass \`$2\` and hostPath \`/mnt/$1\`. In namespace \`$1\`, create PVC \`$1-pvc\` (500Mi, RWO, class \`$2\`) and pod \`storage-pod\` (nginx:1.30-alpine) that mounts it at \`/usr/share/nginx/html\`.
+Create PersistentVolume \`$1-pv\` with 1Gi, \`ReadWriteOnce\`, reclaim policy \`Retain\`, StorageClass \`$2\` and hostPath \`/mnt/$1\`. In namespace \`$1\`, create PVC \`$1-pvc\` (500Mi, RWO, class \`$2\`) and pod \`storage-pod\` (nginx:1.30-alpine) that mounts PVC \`$1-pvc\` at \`/usr/share/nginx/html\`.
 Q
 }
 mt_pvpvc_setup() { reset_ns "$1"; _pv_del "$1-pv"; }
@@ -36,7 +36,7 @@ S
 }
 
 mt_scdyn_q() { cat <<Q
-Create StorageClass \`$2\` (provisioner \`rancher.io/local-path\`, \`volumeBindingMode: WaitForFirstConsumer\`, reclaim \`Delete\`). In namespace \`$1\`, create PVC \`data\` (200Mi, RWO) using that class, and pod \`user\` (busybox:1.37, \`sleep 3600\`) mounting it at \`/data\`. The PVC must become Bound.
+Create StorageClass \`$2\` (provisioner \`rancher.io/local-path\`, \`volumeBindingMode: WaitForFirstConsumer\`, reclaim \`Delete\`). In namespace \`$1\`, create PVC \`data\` (200Mi, RWO) using StorageClass \`$2\`, and pod \`user\` (busybox:1.37, \`sleep 3600\`) mounting PVC \`data\` at \`/data\`. The PVC must become Bound.
 Q
 }
 mt_scdyn_setup() { "$CKA_ROOT/scripts/components/local-path.sh" >/dev/null; reset_ns "$1"; kubectl delete sc "$2" --ignore-not-found >/dev/null; }
@@ -58,7 +58,7 @@ S
 }
 
 mt_scdefault_q() { cat <<Q
-Create StorageClass \`$1-default\` (provisioner \`rancher.io/local-path\`, \`WaitForFirstConsumer\`) and make it the **only** default class. In namespace \`$1\`, a PVC \`nocls\` (100Mi, RWO) created **without** \`storageClassName\` must get this class and be Bound to pod \`user\` (busybox:1.37, \`sleep 3600\`).
+Create StorageClass \`$1-default\` (provisioner \`rancher.io/local-path\`, \`WaitForFirstConsumer\`) and make it the **only** default class. In namespace \`$1\`, create PVC \`nocls\` (100Mi, RWO) **without** \`storageClassName\`. It must get StorageClass \`$1-default\`. Create pod \`user\` (busybox:1.37, \`sleep 3600\`) mounting PVC \`nocls\` at \`/data\`, so the PVC becomes Bound.
 Q
 }
 mt_scdefault_setup() { "$CKA_ROOT/scripts/components/local-path.sh" >/dev/null; reset_ns "$1"; kubectl delete sc "$1-default" --ignore-not-found >/dev/null; }

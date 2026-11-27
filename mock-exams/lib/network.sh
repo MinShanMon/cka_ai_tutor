@@ -180,7 +180,7 @@ S
 }
 
 mt_gwsplit_q() { cat <<Q
-In namespace \`$1\`, Gateway \`gw\` exists. Create HTTPRoute \`split\` for host \`$2\` that sends **70%** of traffic to \`v1:80\` and **30%** to \`v2:80\`.
+In namespace \`$1\`, Gateway \`gw\` exists. Create HTTPRoute \`split\` for host \`$2\` that sends **70%** of traffic to Service \`v1:80\` and **30%** to Service \`v2:80\`.
 Q
 }
 mt_gwsplit_setup() {
