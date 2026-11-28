@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#i
 created: 2026-11-28
 updated: 2026-11-28
 last_asked: 2026-11-28
-times_asked: 3
+times_asked: 4
 ---
 
 # What does podAffinity do, and is it the opposite of podAntiAffinity?
@@ -56,6 +56,8 @@ replica 2: nodes with an app=spread pod? cka-w1      → cka-w1 ✗   → cka-w2
 (scale 3): nodes with an app=spread pod? w1, w2      → only cka-cp → cka-cp
 (scale 4): nodes with an app=spread pod? w1, w2, cp  → none left   → Pending
 ```
+Anti-affinity doesn't reduce `replicas`. With `replicas: 2` you get **2 pods on 2 different nodes**: the limit is one per **node**, not one in total. Only when replicas > usable nodes do the extra pods exist but stay `Pending`.
+
 "One per node" isn't a setting. It's the result of two things: the selector matches the pod's **own** label, and topologyKey = hostname.
 
 Both kinds have `required…` (hard) and `preferred…` (soft, with `weight` + `podAffinityTerm`). Here `required…` is a **list**, unlike nodeAffinity's object.
@@ -111,3 +113,4 @@ k describe pod <pending-web> | grep -A3 Events # "didn't match pod affinity rule
 - nodeAffinity is about to define which pod can go to what kind of node like specified labed node. podAntiAffinity is about to make unique pod in the same nod. how about the podAffinity? opposite of podAntiAffinity? (2026-11-28)
 - i don't understand this one. explain me. (k explain topologyKey description: co-located is defined as running on a node whose value of the label with key topologyKey matches ...) (2026-11-28)
 - according to the config. it will go to all of the node that have the label with spread and the make sure one pod per one node? and how is it decide one node per one pod? (2026-11-28)
+- in that case, there will be only one pod even though we set the replicas 2? (2026-11-28)
