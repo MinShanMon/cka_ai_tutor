@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-tolerati
 created: 2026-11-28
 updated: 2026-11-28
 last_asked: 2026-11-28
-times_asked: 1
+times_asked: 2
 ---
 
 # How do taints and tolerations work (effects, operators, add/remove, vs node affinity)?
@@ -34,6 +34,15 @@ pod:   tolerations: key / operator / value / effect   → must match the taint
 | `Exists` with no key | every taint (tolerate everything) |
 | empty `effect` | all effects of that key |
 | `Gt` / `Lt` | numeric compare, needs feature gate TaintTolerationComparisonOperators (not exam material) |
+
+Reading a taint into a toleration, field by field:
+
+| Taint on node | key | value | effect | → toleration |
+|---|---|---|---|---|
+| `color=green:NoSchedule` | color | green | NoSchedule | `key: color`, `operator: Equal`, `value: green`, `effect: NoSchedule` |
+| `node-role.kubernetes.io/control-plane:NoSchedule` | node-role.kubernetes.io/control-plane | (none) | NoSchedule | `key: node-role.kubernetes.io/control-plane`, `operator: Exists`, `effect: NoSchedule` |
+
+Same rule both times. Only the value is missing in the second, so `Exists` ("key present, any value") replaces `Equal` + `value`.
 
 Dedicated node pattern = taint (keep others out) + toleration (let mine in) + nodeSelector/affinity (make mine go there).
 
@@ -93,3 +102,4 @@ k describe pod <p> | grep -A5 Events               # "untolerated taint {dedicat
 ## Also asked as
 - How do taints and tolerations work (effects, operators, add/remove, vs node affinity)? (2026-11-28)
 - help me to revision about taint and toleration. (2026-11-28)
+- toleration is defining to make sure that taint is accept or not ... a bit different from my understanding or still correct? (control-plane Exists snippet) (2026-11-28)
