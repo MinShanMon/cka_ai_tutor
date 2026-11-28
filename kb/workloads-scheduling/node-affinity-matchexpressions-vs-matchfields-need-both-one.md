@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#n
 created: 2026-11-28
 updated: 2026-11-28
 last_asked: 2026-11-28
-times_asked: 1
+times_asked: 2
 ---
 
 # Node affinity: matchExpressions vs matchFields, do I need both or is one enough?
@@ -64,6 +64,7 @@ Tested on v1.37.2 with `--dry-run=server`:
 - An empty term `- {}` → **accepted by the API, but matches no node**, so the pod stays Pending.
 
 ## Exam traps
+- **It isn't "one node = matchFields, many nodes = matchExpressions".** The difference is *what* you match on (the node name vs labels), not *how many* nodes. `matchFields` with `values: [cka-w1, cka-w2]` matches two nodes. `matchExpressions` with `kubernetes.io/hostname In [cka-w2]`, or a label only one node has (`disk=ssd`), matches one. Both fields are lists (plural names) and both take several values.
 - Labels go in `matchExpressions`. Putting `disk` in `matchFields` is rejected.
 - An empty term (`- {}`, or a term with an empty list) passes validation but schedules nowhere.
 - Two requirements in **one** term = AND. Two **terms** = OR. "disk=ssd OR zone=east" needs two `- matchExpressions:` entries.
@@ -76,3 +77,4 @@ Tested on v1.37.2 with `--dry-run=server`:
 ## Also asked as
 - Node affinity: matchExpressions vs matchFields, do I need both or is one enough? (2026-11-28)
 - in nodeAffinity, I saw matchExpression and matchField. One use is enough? (2026-11-28)
+- so, it is more like a singular use and plural use. If we have one node specify only use matchFields. If more than one node, we use matchExpressions. (2026-11-28)
