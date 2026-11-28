@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#i
 created: 2026-11-28
 updated: 2026-11-28
 last_asked: 2026-11-28
-times_asked: 2
+times_asked: 3
 ---
 
 # What does podAffinity do, and is it the opposite of podAntiAffinity?
@@ -44,6 +44,19 @@ Worked example. Nodes: `n1 zone=a`, `n2 zone=a`, `n3 zone=b`. A `cache` pod runs
 | `zone` | `a` | n1 **and n2** | n1, n2 | n3 |
 
 So topologyKey is the "size of the place": hostname = one node, zone = a group of nodes. The label must exist on the nodes. A node without it isn't in any place, so it never matches affinity.
+
+### How anti-affinity ends up as "one replica per node" (lab 02-04 `spread`)
+`app: spread` in `labelSelector` is a **pod** label (from the Deployment's template), **not a node label**. No node has `app=spread`. The rule doesn't pick nodes. It tells the scheduler which pods to keep away from.
+
+The scheduler places pods **one at a time**, and checks the rule again for each one:
+```
+nodes: cka-cp (tolerated), cka-w1, cka-w2       topologyKey = hostname
+replica 1: nodes with an app=spread pod? none        → any node OK → cka-w1
+replica 2: nodes with an app=spread pod? cka-w1      → cka-w1 ✗   → cka-w2
+(scale 3): nodes with an app=spread pod? w1, w2      → only cka-cp → cka-cp
+(scale 4): nodes with an app=spread pod? w1, w2, cp  → none left   → Pending
+```
+"One per node" isn't a setting. It's the result of two things: the selector matches the pod's **own** label, and topologyKey = hostname.
 
 Both kinds have `required…` (hard) and `preferred…` (soft, with `weight` + `podAffinityTerm`). Here `required…` is a **list**, unlike nodeAffinity's object.
 
@@ -97,3 +110,4 @@ k describe pod <pending-web> | grep -A3 Events # "didn't match pod affinity rule
 - What does podAffinity do, and is it the opposite of podAntiAffinity? (2026-11-28)
 - nodeAffinity is about to define which pod can go to what kind of node like specified labed node. podAntiAffinity is about to make unique pod in the same nod. how about the podAffinity? opposite of podAntiAffinity? (2026-11-28)
 - i don't understand this one. explain me. (k explain topologyKey description: co-located is defined as running on a node whose value of the label with key topologyKey matches ...) (2026-11-28)
+- according to the config. it will go to all of the node that have the label with spread and the make sure one pod per one node? and how is it decide one node per one pod? (2026-11-28)
