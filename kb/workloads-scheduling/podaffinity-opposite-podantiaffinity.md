@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#i
 created: 2026-11-28
 updated: 2026-11-28
 last_asked: 2026-11-28
-times_asked: 1
+times_asked: 2
 ---
 
 # What does podAffinity do, and is it the opposite of podAntiAffinity?
@@ -29,6 +29,21 @@ podAntiAffinity isn't really "make the pod unique on a node". It's "avoid nodes 
 |---|---|
 | `kubernetes.io/hostname` | same node |
 | `topology.kubernetes.io/zone` | same zone (many nodes) |
+
+### Reading the `topologyKey` description in `k explain`
+"co-located is defined as running on a node whose value of the label with key topologyKey matches that of any node on which any of the selected pods is running" works out to this algorithm:
+1. Find the pods that match `labelSelector` (in the namespace).
+2. Look at the nodes those pods run on, and read **the value of the label named by topologyKey** on those nodes.
+3. Every node with the **same value** of that label counts as "the same place" as those pods.
+4. Affinity: the new pod may only go to such a node. Anti-affinity: it may only go to a node with a **different** value (or none).
+
+Worked example. Nodes: `n1 zone=a`, `n2 zone=a`, `n3 zone=b`. A `cache` pod runs on `n1`.
+| topologyKey | value on n1 | "same place" as cache | podAffinity → allowed | podAntiAffinity → allowed |
+|---|---|---|---|---|
+| `kubernetes.io/hostname` | `n1` | only n1 | n1 | n2, n3 |
+| `zone` | `a` | n1 **and n2** | n1, n2 | n3 |
+
+So topologyKey is the "size of the place": hostname = one node, zone = a group of nodes. The label must exist on the nodes. A node without it isn't in any place, so it never matches affinity.
 
 Both kinds have `required…` (hard) and `preferred…` (soft, with `weight` + `podAffinityTerm`). Here `required…` is a **list**, unlike nodeAffinity's object.
 
@@ -81,3 +96,4 @@ k describe pod <pending-web> | grep -A3 Events # "didn't match pod affinity rule
 ## Also asked as
 - What does podAffinity do, and is it the opposite of podAntiAffinity? (2026-11-28)
 - nodeAffinity is about to define which pod can go to what kind of node like specified labed node. podAntiAffinity is about to make unique pod in the same nod. how about the podAffinity? opposite of podAntiAffinity? (2026-11-28)
+- i don't understand this one. explain me. (k explain topologyKey description: co-located is defined as running on a node whose value of the label with key topologyKey matches ...) (2026-11-28)
