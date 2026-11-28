@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#i
 created: 2026-11-28
 updated: 2026-11-28
 last_asked: 2026-11-28
-times_asked: 4
+times_asked: 5
 ---
 
 # What does podAffinity do, and is it the opposite of podAntiAffinity?
@@ -102,6 +102,8 @@ k describe pod <pending-web> | grep -A3 Events # "didn't match pod affinity rule
 - The `labelSelector` only looks at pods in the **same namespace**, unless you set `namespaces` or `namespaceSelector`.
 - `podAffinity` + its own label + hostname = "all replicas on one node", which is rarely what you want.
 - Required anti-affinity with more replicas than domains: the extra replicas stay Pending.
+- Rolling update + required anti-affinity + replicas = usable nodes means a **stuck rollout**. The default `maxSurge: 25%` rounds up to 1 extra pod, which has no free node and stays Pending. `maxUnavailable: 25%` of 3 rounds down to 0, so no old pod is removed to make room. Fix it with `maxSurge: 0, maxUnavailable: 1` in `spec.strategy.rollingUpdate`, or use `preferred…` anti-affinity.
+- The control-plane toleration counts `cka-cp` as a usable node. Without it, only the workers count (2 in this lab), so `replicas: 3` gives 2 Running + 1 Pending.
 - Pod (anti-)affinity is costly on big clusters. For even spreading, `topologySpreadConstraints` is the modern alternative.
 
 ## Related
@@ -114,3 +116,4 @@ k describe pod <pending-web> | grep -A3 Events # "didn't match pod affinity rule
 - i don't understand this one. explain me. (k explain topologyKey description: co-located is defined as running on a node whose value of the label with key topologyKey matches ...) (2026-11-28)
 - according to the config. it will go to all of the node that have the label with spread and the make sure one pod per one node? and how is it decide one node per one pod? (2026-11-28)
 - in that case, there will be only one pod even though we set the replicas 2? (2026-11-28)
+- then what will happen if we set replicas 3? we have only 2 nodes? (2026-11-28)
