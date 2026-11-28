@@ -8,13 +8,21 @@ refs: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/, htt
 created: 2026-11-28
 updated: 2026-11-28
 last_asked: 2026-11-28
-times_asked: 2
+times_asked: 3
 ---
 
 # Is a Deployment node-level? Who decides which node its pods run on, and how is that different from a DaemonSet?
 
 ## Answer
 **No.** A Deployment is a **namespace-scoped** object that only says "keep N pods like this template running". It doesn't know or care about nodes. Placement is the **scheduler's** job, done **pod by pod**.
+
+Kubernetes objects have only **two scopes**. "Node level" isn't one of them:
+| Scope | Lives in | Examples | `k api-resources` NAMESPACED |
+|---|---|---|---|
+| **Namespaced** | one namespace | Deployment, ReplicaSet, Pod, Service, ConfigMap, Secret, PVC, DaemonSet, Role | `true` |
+| **Cluster-scoped** | the whole cluster | Node, Namespace, PersistentVolume, StorageClass, ClusterRole, PriorityClass | `false` |
+
+A Deployment's pods can run on **any node** in the cluster, but the Deployment object itself belongs to **one namespace**.
 
 ```
 Deployment spread (replicas: 2, template)
@@ -84,3 +92,4 @@ k get ds -A -o wide      # DESIRED = number of eligible nodes
 - Is a Deployment node-level? Who decides which node its pods run on, and how is that different from a DaemonSet? (2026-11-28)
 - deployment is node level only? (2026-11-28)
 - So, if we run deployment without specifying about the node. It will create the pods on the appropriate node? (2026-11-28)
+- deployment is node level or cluster level? (2026-11-28)
