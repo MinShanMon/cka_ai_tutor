@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-tolerati
 created: 2026-11-28
 updated: 2026-11-28
 last_asked: 2026-11-28
-times_asked: 4
+times_asked: 5
 ---
 
 # How do taints and tolerations work (effects, operators, add/remove, vs node affinity)?
@@ -43,6 +43,15 @@ Reading a taint into a toleration, field by field:
 | `node-role.kubernetes.io/control-plane:NoSchedule` | node-role.kubernetes.io/control-plane | (none) | NoSchedule | `key: node-role.kubernetes.io/control-plane`, `operator: Exists`, `effect: NoSchedule` |
 
 Same rule both times. Only the value is missing in the second, so `Exists` ("key present, any value") replaces `Equal` + `value`.
+
+The toleration's `effect:` must equal the taint's effect. A toleration for `dedicated=gpu:NoSchedule` does **not** cover `dedicated=gpu:NoExecute`. Leave `effect` out to cover every effect of that key.
+
+NoExecute timeline (taint added at t=0 to a node with running pods):
+```
+pod without toleration               → evicted at once
+pod tolerates, no tolerationSeconds  → stays forever
+pod tolerates, tolerationSeconds: 60 → stays 60s, then evicted
+```
 
 Dedicated node pattern = taint (keep others out) + toleration (let mine in) + nodeSelector/affinity (make mine go there).
 
@@ -106,3 +115,4 @@ k describe pod <p> | grep -A5 Events               # "untolerated taint {dedicat
 - toleration is defining to make sure that taint is accept or not ... a bit different from my understanding or still correct? (control-plane Exists snippet) (2026-11-28)
 - the snippet doing what? it prevent control plane to run the pod with taint and toleration? (2026-11-28)
 - So, if we don't put the toleration, it will sure run on w1 and w2 right? (2026-11-28)
+- explain me effect of tolerations (2026-11-28)
