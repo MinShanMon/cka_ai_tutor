@@ -7,8 +7,8 @@ source: model + k explain on the local v1.37.2 cluster
 refs: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#node-affinity
 created: 2026-11-27
 updated: 2026-11-27
-last_asked: 2026-11-27
-times_asked: 1
+last_asked: 2026-11-28
+times_asked: 2
 ---
 
 # Node affinity: are there two or three types, and how do required and preferred differ?
@@ -101,3 +101,4 @@ Both keys (`required…`, `preferred…`) appear, and all replicas run on a node
 ## Also asked as
 - Node affinity: are there two or three types, and how do required and preferred differ? (2026-11-27)
 - explain me nodeaffinity. there are two type or three type of nodeaffinity? (2026-11-27)
+- how about the podAffinity? opposite of podAntiAffinity? (2026-11-28)
