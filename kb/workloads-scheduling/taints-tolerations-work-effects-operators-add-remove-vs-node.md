@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-tolerati
 created: 2026-11-28
 updated: 2026-11-28
 last_asked: 2026-11-28
-times_asked: 3
+times_asked: 4
 ---
 
 # How do taints and tolerations work (effects, operators, add/remove, vs node affinity)?
@@ -105,3 +105,4 @@ k describe pod <p> | grep -A5 Events               # "untolerated taint {dedicat
 - help me to revision about taint and toleration. (2026-11-28)
 - toleration is defining to make sure that taint is accept or not ... a bit different from my understanding or still correct? (control-plane Exists snippet) (2026-11-28)
 - the snippet doing what? it prevent control plane to run the pod with taint and toleration? (2026-11-28)
+- So, if we don't put the toleration, it will sure run on w1 and w2 right? (2026-11-28)
