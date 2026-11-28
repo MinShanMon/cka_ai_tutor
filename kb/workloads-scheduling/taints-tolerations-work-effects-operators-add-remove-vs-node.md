@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-tolerati
 created: 2026-11-28
 updated: 2026-11-28
 last_asked: 2026-11-28
-times_asked: 2
+times_asked: 3
 ---
 
 # How do taints and tolerations work (effects, operators, add/remove, vs node affinity)?
@@ -86,6 +86,7 @@ k describe pod <p> | grep -A5 Events               # "untolerated taint {dedicat
 ```
 
 ## Exam traps
+- A toleration never blocks anything. The **taint** blocks, and the toleration **unblocks**. A control-plane toleration lets the pod run on the control plane. It doesn't keep it off.
 - A toleration is not a placement rule. Without nodeSelector/affinity, the pod may land on any untainted node.
 - Removing a taint needs the trailing `-`, and the key/effect must match.
 - Value in the taint means `operator: Equal` + `value`. A taint without a value means `operator: Exists` (or Equal with an empty value).
@@ -103,3 +104,4 @@ k describe pod <p> | grep -A5 Events               # "untolerated taint {dedicat
 - How do taints and tolerations work (effects, operators, add/remove, vs node affinity)? (2026-11-28)
 - help me to revision about taint and toleration. (2026-11-28)
 - toleration is defining to make sure that taint is accept or not ... a bit different from my understanding or still correct? (control-plane Exists snippet) (2026-11-28)
+- the snippet doing what? it prevent control plane to run the pod with taint and toleration? (2026-11-28)
