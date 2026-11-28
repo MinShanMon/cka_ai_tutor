@@ -4,11 +4,11 @@ domain: workloads-scheduling
 tags: deployment, daemonset, scheduler, replicaset, nodename, one pod per node, namespace-scoped, cluster-scoped, placement
 k8s: "1.37"
 source: model (cluster offline, not re-tested)
-refs: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/, https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/, https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/
+refs: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/, https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/, https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/, https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/#internal-default-constraints
 created: 2026-11-28
 updated: 2026-11-28
 last_asked: 2026-11-28
-times_asked: 1
+times_asked: 2
 ---
 
 # Is a Deployment node-level? Who decides which node its pods run on, and how is that different from a DaemonSet?
@@ -23,6 +23,21 @@ Deployment spread (replicas: 2, template)
                └─► kube-scheduler: filter + score per pod → sets spec.nodeName
                      └─► kubelet on that node starts the container
 ```
+### With no node rules at all: what "appropriate" means
+The scheduler still runs, with only its built-in checks:
+
+| Step | Built-in check | Example |
+|---|---|---|
+| Filter | node is Ready and schedulable (not cordoned) | `k cordon` → skipped |
+| Filter | taints the pod doesn't tolerate | control plane (`NoSchedule`) → skipped |
+| Filter | enough free CPU/memory for the pod's **requests** | `Insufficient cpu` → skipped |
+| Filter | hostPort free, volumes attachable/in the same zone | |
+| Score | least-allocated / balanced resources | emptier node wins |
+| Score | default topology spreading (soft) | replicas of one Deployment tend to spread across nodes and zones |
+| Score | image already on the node | small bonus |
+
+The result: on a normal cluster, pods go to a **Ready worker with room**, and replicas **usually** spread out. That isn't guaranteed (the default spreading is `ScheduleAnyway`). If no node passes the filter, the pod is `Pending` with `FailedScheduling`, and the event says why.
+
 By default the scheduler may put **several replicas on the same node**. Nothing in a Deployment spreads them. That's why lab 02-04 Q4 adds pod anti-affinity.
 
 | | Deployment | DaemonSet |
@@ -68,3 +83,4 @@ k get ds -A -o wide      # DESIRED = number of eligible nodes
 ## Also asked as
 - Is a Deployment node-level? Who decides which node its pods run on, and how is that different from a DaemonSet? (2026-11-28)
 - deployment is node level only? (2026-11-28)
+- So, if we run deployment without specifying about the node. It will create the pods on the appropriate node? (2026-11-28)
