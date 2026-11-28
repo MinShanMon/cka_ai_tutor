@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-tolerati
 created: 2026-11-28
 updated: 2026-11-28
 last_asked: 2026-11-28
-times_asked: 5
+times_asked: 6
 ---
 
 # How do taints and tolerations work (effects, operators, add/remove, vs node affinity)?
@@ -116,3 +116,4 @@ k describe pod <p> | grep -A5 Events               # "untolerated taint {dedicat
 - the snippet doing what? it prevent control plane to run the pod with taint and toleration? (2026-11-28)
 - So, if we don't put the toleration, it will sure run on w1 and w2 right? (2026-11-28)
 - explain me effect of tolerations (2026-11-28)
+- if the node don't have taint. then it is enough with key and operator only? why still need effect? (2026-11-28)
