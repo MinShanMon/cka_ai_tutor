@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/, htt
 created: 2026-11-28
 updated: 2026-11-28
 last_asked: 2026-11-28
-times_asked: 3
+times_asked: 4
 ---
 
 # Is a Deployment node-level? Who decides which node its pods run on, and how is that different from a DaemonSet?
@@ -93,3 +93,4 @@ k get ds -A -o wide      # DESIRED = number of eligible nodes
 - deployment is node level only? (2026-11-28)
 - So, if we run deployment without specifying about the node. It will create the pods on the appropriate node? (2026-11-28)
 - deployment is node level or cluster level? (2026-11-28)
+- In that case, we are not grantee that our 2 replicas will run on which 2 nodes. it might also run on cp and w1 and w2? (spread + control-plane toleration) (2026-11-28)
