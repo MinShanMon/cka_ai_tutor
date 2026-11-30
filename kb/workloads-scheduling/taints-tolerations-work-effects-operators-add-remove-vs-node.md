@@ -6,9 +6,9 @@ k8s: "1.37"
 source: model + kubectl taint --help and k explain pod.spec.tolerations on the local v1.37.2 cluster
 refs: https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/
 created: 2026-11-28
-updated: 2026-11-28
-last_asked: 2026-11-28
-times_asked: 6
+updated: 2026-11-30
+last_asked: 2026-11-30
+times_asked: 7
 ---
 
 # How do taints and tolerations work (effects, operators, add/remove, vs node affinity)?
@@ -54,6 +54,8 @@ pod tolerates, tolerationSeconds: 60 → stays 60s, then evicted
 ```
 
 Dedicated node pattern = taint (keep others out) + toleration (let mine in) + nodeSelector/affinity (make mine go there).
+
+**`dedicated` is not a built-in word.** In `dedicated=gpu:NoSchedule`, `dedicated` is just a key the task chose, and `gpu` is the value. You could use `team=ml` or `foo=bar` and it would work the same. It's a naming convention taken from the Kubernetes docs ("Dedicated Nodes" use case, `kubectl taint nodes foo dedicated=special-user:NoSchedule`) that says "this node is reserved for one group of workloads". Kubernetes gives meaning only to the **effect**, plus the built-in taints under `node.kubernetes.io/` and `node-role.kubernetes.io/`.
 
 Built-in taints: `node-role.kubernetes.io/control-plane:NoSchedule` (kubeadm control plane), and `node.kubernetes.io/not-ready` / `unreachable:NoExecute`. Every pod gets an automatic toleration for those two, with `tolerationSeconds: 300`, which is why pods leave a dead node after about 5 minutes.
 
@@ -117,3 +119,4 @@ k describe pod <p> | grep -A5 Events               # "untolerated taint {dedicat
 - So, if we don't put the toleration, it will sure run on w1 and w2 right? (2026-11-28)
 - explain me effect of tolerations (2026-11-28)
 - if the node don't have taint. then it is enough with key and operator only? why still need effect? (2026-11-28)
+- what is the dedicate taint? (2026-11-30)
