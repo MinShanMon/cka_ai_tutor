@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-tolerati
 created: 2026-11-28
 updated: 2026-11-30
 last_asked: 2026-11-30
-times_asked: 8
+times_asked: 9
 ---
 
 # How do taints and tolerations work (effects, operators, add/remove, vs node affinity)?
@@ -123,3 +123,4 @@ k describe pod <p> | grep -A5 Events               # "untolerated taint {dedicat
 - if the node don't have taint. then it is enough with key and operator only? why still need effect? (2026-11-28)
 - what is the dedicate taint? (2026-11-30)
 - so, when i do tolerate i use key: dedicated? but for the controlplane there is no equal sign for taint. Why cp is different form worker? (2026-11-30)
+- i still confuse tain effect. it is not allow to come or allow to come? for the noschedule case. (2026-11-30)
