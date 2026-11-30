@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-tolerati
 created: 2026-11-28
 updated: 2026-11-30
 last_asked: 2026-11-30
-times_asked: 11
+times_asked: 12
 ---
 
 # How do taints and tolerations work (effects, operators, add/remove, vs node affinity)?
@@ -126,3 +126,4 @@ k describe pod <p> | grep -A5 Events               # "untolerated taint {dedicat
 - i still confuse tain effect. it is not allow to come or allow to come? for the noschedule case. (2026-11-30)
 - i dont' understand q5. is it asking to remove the taint or what? the respond never told any removal cli. (2026-11-30)
 - So, what is the cli to run for q5, give step by step cli for q5 and explain why (2026-11-30)
+- I want to know which part of the cli answer which part of the question (lab 02-05 Q5) (2026-11-30)
