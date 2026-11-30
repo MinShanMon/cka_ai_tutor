@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-tolerati
 created: 2026-11-28
 updated: 2026-11-30
 last_asked: 2026-11-30
-times_asked: 7
+times_asked: 8
 ---
 
 # How do taints and tolerations work (effects, operators, add/remove, vs node affinity)?
@@ -41,6 +41,8 @@ Reading a taint into a toleration, field by field:
 |---|---|---|---|---|
 | `color=green:NoSchedule` | color | green | NoSchedule | `key: color`, `operator: Equal`, `value: green`, `effect: NoSchedule` |
 | `node-role.kubernetes.io/control-plane:NoSchedule` | node-role.kubernetes.io/control-plane | (none) | NoSchedule | `key: node-role.kubernetes.io/control-plane`, `operator: Exists`, `effect: NoSchedule` |
+
+Why the control-plane taint has no `=`: a taint's **value is optional**, and the node type has nothing to do with it. It depends on who wrote the taint and whether a value adds information. kubeadm adds `node-role.kubernetes.io/control-plane:NoSchedule` at `kubeadm init`, and the key name alone says it all. It mirrors the node label `node-role.kubernetes.io/control-plane=` (empty value). The task chose `dedicated=gpu` because the value says *what* the node is reserved for. Raw form (`k get node <n> -o jsonpath='{.spec.taints}'`): `{"key":"node-role.kubernetes.io/control-plane","effect":"NoSchedule"}` has no `value` field, while `{"key":"dedicated","value":"gpu","effect":"NoSchedule"}` does. You could taint a worker without a value (`k taint node cka-w1 bar:NoSchedule`) or a control plane with one.
 
 Same rule both times. Only the value is missing in the second, so `Exists` ("key present, any value") replaces `Equal` + `value`.
 
@@ -120,3 +122,4 @@ k describe pod <p> | grep -A5 Events               # "untolerated taint {dedicat
 - explain me effect of tolerations (2026-11-28)
 - if the node don't have taint. then it is enough with key and operator only? why still need effect? (2026-11-28)
 - what is the dedicate taint? (2026-11-30)
+- so, when i do tolerate i use key: dedicated? but for the controlplane there is no equal sign for taint. Why cp is different form worker? (2026-11-30)
