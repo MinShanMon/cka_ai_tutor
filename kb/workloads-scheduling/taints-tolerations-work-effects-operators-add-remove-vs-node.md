@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-tolerati
 created: 2026-11-28
 updated: 2026-11-30
 last_asked: 2026-11-30
-times_asked: 13
+times_asked: 14
 ---
 
 # How do taints and tolerations work (effects, operators, add/remove, vs node affinity)?
@@ -130,3 +130,4 @@ k describe pod <p> | grep -A5 Events               # "untolerated taint {dedicat
 - So, what is the cli to run for q5, give step by step cli for q5 and explain why (2026-11-30)
 - I want to know which part of the cli answer which part of the question (lab 02-05 Q5) (2026-11-30)
 - removing the taint has no effect on running pods, so 'gpu-job must keep running' in Q5 is nonsense? what do I miss? (2026-11-30)
+- what do u means pod name? help me to give all of the cli step by step to answer the question 5 (2026-11-30)
