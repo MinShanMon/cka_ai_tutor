@@ -143,6 +143,16 @@ the answer away. Step 4 then shows the finished file, so the user can check what
 Commands that only run the user's own steps (generate, dry-run, apply) go one per ```bash block.
 Always include -n <ns>.
 
+**Symbols under every command.** The user asked for this explicitly: right below each ```bash
+block in the teaching (help greps, skeleton, node commands, checks), add a short "Symbols:" line
+or a small table that says what each shell/option/regex symbol in *that* command does, e.g.
+`|` pipe output into the next command · `>` write to a file · `$do` variable (= `--dry-run=client -o yaml`)
+· `--` end of options (after it: the container's command / a pattern that starts with `-`)
+· `-A1` also show 1 line after · `'...'` bash leaves the text alone · `.*` anything · `[^ ]*` up to the next space.
+Explain only the symbols that appear in that command, in plain words, every time (repetition is
+the point: the user learns them while doing the lab). Keep it to one line or a 2-column table.
+Full reference: kb/exam-tips/need-know-regex-for-cka-exam.md.
+
 ### Check
 The command that proves it, and the expected output after ✅. Add which error to expect if a
 name or key is wrong (e.g. CreateContainerConfigError → `describe`, read Events).
