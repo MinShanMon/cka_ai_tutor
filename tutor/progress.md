@@ -18,6 +18,20 @@ This file is the tutor's memory. `end-session.sh` adds a summary here automatica
 ## Sessions (newest first)
 <!-- sessions -->
 
+### 2026-12-01 21:36 · local-mac · pack 02 · 17490 min
+
+| Lab | Domain | Result | Checks | Hints |
+|---|---|---|---|---|
+| 02-workloads-scheduling/01-rolling-updates | Workloads & Scheduling | PASS | 7/7 | 0 |
+| 02-workloads-scheduling/02-configmaps-secrets | Workloads & Scheduling | PASS | 11/11 | 0 |
+| 02-workloads-scheduling/03-probes-selfhealing | Workloads & Scheduling | PASS | 9/9 | 0 |
+| 02-workloads-scheduling/04-node-affinity | Workloads & Scheduling | PASS | 10/10 | 0 |
+| 02-workloads-scheduling/05-taints-priority | Workloads & Scheduling | PASS | 12/12 | 0 |
+| 02-workloads-scheduling/06-static-pods | Workloads & Scheduling | PASS | 6/6 | 0 |
+
+**Weak domains:** none this session
+
+
 ### 2026-11-27 11:08 · local-mac · pack 01 · 11102 min
 
 | Lab | Domain | Result | Checks | Hints |
