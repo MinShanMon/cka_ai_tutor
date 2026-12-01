@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/tasks/configure-pod-container/static-pod/, http
 created: 2026-12-01
 updated: 2026-12-01
 last_asked: 2026-12-01
-times_asked: 4
+times_asked: 5
 ---
 
 # What is a mirror pod, and what does k get pod <NAME> -o jsonpath='{.metadata.ownerReferences[0].kind}' show?
@@ -97,3 +97,4 @@ k -n default get pod static-web-cka-w1 -o yaml | grep -A5 ownerReferences       
 - i don't understand the cli. what is the name? explain the question 2. k -n default get pod <NAME> -o jsonpath='{.metadata.ownerReferences[0].kind}{"\n"}' (2026-12-01)
 - ya i know that is for the pod name. But i don't understand the question and your answering. (2026-12-01)
 - how static pod become mirror pod. is the static pod is called mirror? so, in exam, I see mirror pod means static pod? (2026-12-01)
+- so, mirror is basically meaning that happen because of static pod. (2026-12-01)
