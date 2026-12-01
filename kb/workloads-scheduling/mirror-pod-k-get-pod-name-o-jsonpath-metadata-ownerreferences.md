@@ -8,13 +8,33 @@ refs: https://kubernetes.io/docs/tasks/configure-pod-container/static-pod/, http
 created: 2026-12-01
 updated: 2026-12-01
 last_asked: 2026-12-01
-times_asked: 3
+times_asked: 4
 ---
 
 # What is a mirror pod, and what does k get pod <NAME> -o jsonpath='{.metadata.ownerReferences[0].kind}' show?
 
 ## Answer
 A **static pod** is run by the kubelet from a file on the node. The kubelet then creates a read-only copy of it in the API so `k get pods` can show it: the **mirror pod**. Its name is `<name in the file>-<node name>`, e.g. `static-web` on `cka-w1` → `static-web-cka-w1`.
+
+### Static pod vs mirror pod: one pod, two views
+They're not two pods. "Static pod" = the real thing (file + container on the node). "Mirror pod" = its read-only entry in the API, so kubectl can see it.
+
+```
+ kubelet on cka-w1                                   API server (what kubectl sees)
+ 1. reads /etc/kubernetes/manifests/static-web.yaml
+ 2. starts the container itself  ── REAL (static pod)
+ 3. creates a pod object ───────────────────────────► static-web-cka-w1  (mirror pod)
+                                                     ownerReferences: Node cka-w1
+                                                     can't be really deleted or edited
+```
+| | Static pod | Mirror pod |
+|---|---|---|
+| What | the running pod made from a file | its copy in the API |
+| Lives in | file on the node + the container | etcd / `k get pods` |
+| Made by | you (put a file in staticPodPath) | the kubelet, automatically |
+| Stop it | remove the file | `k delete` → comes back |
+
+Every mirror pod has a static pod behind it, and every static pod gets a mirror (as long as the kubelet can reach the API). In the exam a task says **"static pod"** for the thing to create or fix; "mirror pod" only appears if a task wants the name you see in kubectl. Real examples: `etcd-cka-cp`, `kube-apiserver-cka-cp`, `kube-scheduler-cka-cp`, `kube-controller-manager-cka-cp` in `kube-system` are mirror pods of the control plane's static pods (files in `/etc/kubernetes/manifests` on cka-cp).
 
 `<NAME>` in a command is a **placeholder**: replace it (including the `< >`) with the real name.
 
@@ -76,3 +96,4 @@ k -n default get pod static-web-cka-w1 -o yaml | grep -A5 ownerReferences       
 - What is a mirror pod, and what does k get pod <NAME> -o jsonpath='{.metadata.ownerReferences[0].kind}' show? (2026-12-01)
 - i don't understand the cli. what is the name? explain the question 2. k -n default get pod <NAME> -o jsonpath='{.metadata.ownerReferences[0].kind}{"\n"}' (2026-12-01)
 - ya i know that is for the pod name. But i don't understand the question and your answering. (2026-12-01)
+- how static pod become mirror pod. is the static pod is called mirror? so, in exam, I see mirror pod means static pod? (2026-12-01)
