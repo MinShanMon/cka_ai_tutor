@@ -51,6 +51,6 @@ _No entries yet._
 |---|---|---|---|
 | [A lab task says 'the worker' without naming it: which node is it, and how is it chosen?](exam-tips/lab-task-says-worker-without-naming-node-chosen.md) | worker, node, w05-node, w04-nodes, first_worker, setup.sh, taint, lab setup, which node | 1 | 2026-11-28 |
 | [Do CKA exam tasks say which ConfigMap or Secret a mounted file comes from?](exam-tips/cka-exam-tasks-say-configmap-secret-mounted-file-comes-from.md) | exam wording, task wording, configmap, secret, volume, mount, key, implicit, cka exam | 1 | 2026-11-26 |
-| [Do I need to know regex for the CKA exam?](exam-tips/need-know-regex-for-cka-exam.md) | regex, grep, grep -o, grep -A -B, -i, linux skills, exam prep, ps aux | 2 | 2026-12-01 |
+| [Do I need to know regex for the CKA exam?](exam-tips/need-know-regex-for-cka-exam.md) | regex, grep, shell symbols, pipe, redirect, quotes, double dash, cheat sheet, grep -o, grep -A -B, -i, linux skills, exam prep, ps aux | 3 | 2026-12-01 |
 | [If another label also lands the pod on the right node (e.g. zone=east), can I use it instead of the label the task names?](exam-tips/if-another-label-also-lands-pod-right-node-e-g-zone-east-use.md) | nodeselector, kubernetes.io/hostname, zone, label, task wording, grader, follow the task, same result | 1 | 2026-11-28 |
 | [What do -l (label selector) and -w (watch) do in k get pods -l app=slow -w?](exam-tips/l-label-selector-w-watch-k-get-pods-l-app-slow-w.md) | kubectl get, label selector, -l, --selector, -w, --watch, labels, --show-labels, pod-template-hash | 1 | 2026-11-27 |
