@@ -1,14 +1,14 @@
 ---
 question: "What is a mirror pod, and what does k get pod <NAME> -o jsonpath='{.metadata.ownerReferences[0].kind}' show?"
 domain: workloads-scheduling
-tags: mirror pod, static pod, ownerReferences, jsonpath, owner, Node, ReplicaSet, -o jsonpath
+tags: mirror pod, static pod, ownerReferences, Controlled By, config.mirror, config.source, jsonpath, owner, Node, ReplicaSet, -o jsonpath
 k8s: "1.37"
 source: model + run on the local v1.37.2 cluster (static-web-cka-w1, critical pods)
 refs: https://kubernetes.io/docs/tasks/configure-pod-container/static-pod/, https://kubernetes.io/docs/reference/kubectl/jsonpath/, https://kubernetes.io/docs/concepts/overview/working-with-objects/owners-dependents/
 created: 2026-12-01
 updated: 2026-12-01
 last_asked: 2026-12-01
-times_asked: 8
+times_asked: 9
 ---
 
 # What is a mirror pod, and what does k get pod <NAME> -o jsonpath='{.metadata.ownerReferences[0].kind}' show?
@@ -69,6 +69,9 @@ metadata:
 ```
 
 ## How to find it in the exam
+0. Easiest proof that a pod is a mirror pod: `k describe pod <name> | grep -E 'Controlled By|config.mirror|config.source'` →
+   `Controlled By: Node/cka-w1`, `kubernetes.io/config.mirror: <hash>`, `kubernetes.io/config.source: file`.
+   A Deployment pod shows `Controlled By: ReplicaSet/...` and no config.mirror annotation.
 1. `k get pods -o wide`: a name ending in `-<nodename>` is a hint for a static pod.
 2. `k get pod <name> -o yaml | grep -A5 ownerReferences`: the easy way, no jsonpath needed.
 3. jsonpath: build the path from the `-o yaml` indent levels; a list (`- `) needs `[0]` or `[*]`.
@@ -101,3 +104,4 @@ k -n default get pod static-web-cka-w1 -o yaml | grep -A5 ownerReferences       
 - I don't understand that question and your answer. why u answer because question what? (2026-12-01)
 - I means for Q3 (Write the name of the mirror pod that appears in the API to ~/cka-answers/w06-mirror.txt) (2026-12-01)
 - it just ask the name of the mirror pod. So, we just get pods and then copy the name of the pod and then use echo podname > file name. right? (2026-12-01)
+- okay then how can we confirm the pod is mirror pod or not? (2026-12-01)
