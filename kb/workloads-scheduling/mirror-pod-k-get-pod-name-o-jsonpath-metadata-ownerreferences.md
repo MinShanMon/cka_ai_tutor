@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/tasks/configure-pod-container/static-pod/, http
 created: 2026-12-01
 updated: 2026-12-01
 last_asked: 2026-12-01
-times_asked: 7
+times_asked: 8
 ---
 
 # What is a mirror pod, and what does k get pod <NAME> -o jsonpath='{.metadata.ownerReferences[0].kind}' show?
@@ -100,3 +100,4 @@ k -n default get pod static-web-cka-w1 -o yaml | grep -A5 ownerReferences       
 - so, mirror is basically meaning that happen because of static pod. (2026-12-01)
 - I don't understand that question and your answer. why u answer because question what? (2026-12-01)
 - I means for Q3 (Write the name of the mirror pod that appears in the API to ~/cka-answers/w06-mirror.txt) (2026-12-01)
+- it just ask the name of the mirror pod. So, we just get pods and then copy the name of the pod and then use echo podname > file name. right? (2026-12-01)
