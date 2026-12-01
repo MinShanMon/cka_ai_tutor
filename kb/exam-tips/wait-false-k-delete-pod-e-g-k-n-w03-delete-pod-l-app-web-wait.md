@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/reference/kubectl/generated/kubectl_delete/, ht
 created: 2026-12-01
 updated: 2026-12-01
 last_asked: 2026-12-01
-times_asked: 1
+times_asked: 2
 ---
 
 # What does --wait=false do in k delete pod, e.g. k -n w03 delete pod -l app=web --wait=false?
@@ -59,3 +59,4 @@ Right after the delete, `k -n w03 get pods` shows one `Terminating` and one new 
 
 ## Also asked as
 - explain this part. it a bit confuse me. what is the purpose of --wait=false? self-heal	k -n w03 delete pod -l app=web --wait=false then k -n w03 get pods (2026-12-01)
+- So, normally I delete with k delete without --wait=true is the same as including wait true? (2026-12-01)
