@@ -7,8 +7,8 @@ source: model, checked on the lab cluster (kubectl v1.36, server v1.37)
 refs: https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/
 created: 2026-12-02
 updated: 2026-12-02
-last_asked: 2026-12-02
-times_asked: 2
+last_asked: 2026-12-03
+times_asked: 3
 ---
 
 # Does the HPA get created first and then used in the Deployment? Which one points at which?
@@ -55,6 +55,16 @@ It's the same pattern, only with a different target kind:
 
 Your lab's version is `k -n w08 autoscale deploy burner --min=1 --max=4 --cpu=50%`.
 
+### Lab 02-08 Q1: which part of the task becomes which flag and YAML line
+| Task words | Flag | YAML line in the HPA |
+|---|---|---|
+| "an HPA named `burner`" | (default: the target's name) | `metadata.name: burner` |
+| "for Deployment `burner`" | `deploy burner` | `spec.scaleTargetRef` (kind Deployment, name burner) |
+| "min **1**" | `--min=1` | `spec.minReplicas: 1` |
+| "max **4**" | `--max=4` | `spec.maxReplicas: 4` |
+| "target **50%** average CPU" | `--cpu=50%` | `spec.metrics[0].resource` name cpu, target `type: Utilization`, `averageUtilization: 50` |
+| "within ~2 min it must scale above 1" | nothing to type | the **result**: burner busy-loops at ~200% of its request, so the HPA raises replicas. Prove it with `k -n w08 get hpa burner -w` |
+
 ## Check
 `k -n w08 get hpa burner -w`: REPLICAS climbs; `k -n w08 get deploy burner` shows the same count.
 
@@ -70,3 +80,4 @@ Your lab's version is `k -n w08 autoscale deploy burner --min=1 --max=4 --cpu=50
 ## Also asked as
 - these two step means, we create autoscale first and then we use that autoscale in deployment? (2026-12-02)
 - then what is this line do? kubectl autoscale rc foo --max=5 --cpu=80% (2026-12-02)
+- can you explain me the respond of question 1 and question 1. Which respond is for which part of question 1? (2026-12-03)

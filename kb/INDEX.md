@@ -11,7 +11,7 @@ _No entries yet._
 
 | Question | Tags | Asked | Last asked |
 |---|---|---|---|
-| [Does the HPA get created first and then used in the Deployment? Which one points at which?](workloads-scheduling/hpa-get-created-first-then-used-deployment-one-points-at.md) | hpa,autoscale,scaletargetref,deployment,replicas | 2 | 2026-12-02 |
+| [Does the HPA get created first and then used in the Deployment? Which one points at which?](workloads-scheduling/hpa-get-created-first-then-used-deployment-one-points-at.md) | hpa,autoscale,scaletargetref,deployment,replicas | 3 | 2026-12-03 |
 | [env vs envFrom: how does a pod read ConfigMap and Secret keys as environment variables?](workloads-scheduling/env-vs-envfrom.md) | env, envFrom, valueFrom, configMapKeyRef, secretKeyRef, configMapRef, secretRef, configmap, secret, environment variable | 6 | 2026-11-25 |
 | [How do taints and tolerations work (effects, operators, add/remove, vs node affinity)?](workloads-scheduling/taints-tolerations-work-effects-operators-add-remove-vs-node.md) | taint, taints, toleration, tolerations, noschedule, noexecute, prefernoschedule, kubectl taint, tolerationSeconds, control-plane taint, dedicated node | 14 | 2026-11-30 |
 | [Is a Deployment node-level? Who decides which node its pods run on, and how is that different from a DaemonSet?](workloads-scheduling/deployment-node-level-who-decides-node-its-pods-run-that.md) | deployment, daemonset, scheduler, replicaset, nodename, one pod per node, namespace-scoped, cluster-scoped, placement | 4 | 2026-11-28 |
