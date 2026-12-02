@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/
 created: 2026-12-02
 updated: 2026-12-02
 last_asked: 2026-12-02
-times_asked: 1
+times_asked: 2
 ---
 
 # When a task gives one set of resource values and asks for QoS Guaranteed, do I set requests, limits, or both?
@@ -36,6 +36,19 @@ Tested in a namespace with a LimitRange (default limit 500m/256Mi):
 | requests only 100m/64Mi | limits 500m/256Mi from LimitRange | **Burstable** ✗ |
 | limits only 100m/64Mi | requests copied from limits | Guaranteed |
 | both 100m/64Mi | as written | Guaranteed ✓ |
+
+## Which class you get, and what it's for
+The cluster computes `status.qosClass` when the pod is created; you never set it yourself.
+```
+every container: cpu AND memory request == limit ──yes──▶ Guaranteed
+        │ no
+any request or limit set anywhere? ──yes──▶ Burstable
+        │ no
+        ▼
+    BestEffort
+```
+It decides who the kubelet evicts first when a node runs out of memory:
+BestEffort first → then Burstable (most over its request first) → Guaranteed last.
 
 ## How to find it in the exam
 1. `k explain pod.status.qosClass`: ENUM `BestEffort`, `Burstable`, `Guaranteed`.
@@ -69,3 +82,4 @@ Tested in a namespace with a LimitRange (default limit 500m/256Mi):
 
 ## Also asked as
 - i confuse for question 5. it never tell request or limit and in your answer applied for both? so, in cka exam ask resources. then we apply for both limit and request for the same value? (2026-12-02)
+- so, if the value of limit and request are the same   qosClass: will reflected as Guaranteed? if not the same what will appear? (2026-12-02)
