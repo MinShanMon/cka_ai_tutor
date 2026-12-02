@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/reference/kubectl/generated/kubectl_set/kubectl
 created: 2026-12-02
 updated: 2026-12-02
 last_asked: 2026-12-02
-times_asked: 2
+times_asked: 3
 ---
 
 # What does kubectl set resources do: does it put every Deployment in the namespace under a restriction?
@@ -75,3 +75,4 @@ k create deploy app --image=nginx:1.30-alpine -n w07 $do \
 ## Also asked as
 - how about the set resources purpose? it is define all of the deployment or others to go under that restriction? (2026-12-02)
 - so, we use the set resources after object is create. in the followinig case nginx must me created?   kubectl set resources deployment nginx --limits=cpu=200m,memory=512Mi --requests=cpu=100m,memory=256Mi (2026-12-02)
+- then set resources is alternative way of direclty edit in deployment? (2026-12-02)
