@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/concepts/policy/resource-quotas/ · https://kub
 created: 2026-12-02
 updated: 2026-12-02
 last_asked: 2026-12-02
-times_asked: 2
+times_asked: 3
 ---
 
 # What is the purpose of a ResourceQuota, if requests and limits are already set on the pod?
@@ -75,6 +75,7 @@ Mixed units are normal: `2` = 2000m, `4Gi` = 4096Mi.
   For a Deployment the pod is never created: the error is in `k describe rs`, not on a pod.
 - The quota only checks **new** pods. Pods that already exist when you create it stay.
 - It counts requests/limits, not real usage (that's `k top`).
+- "Used" is per row: a task asking for the used `requests.cpu` wants that one row (600m), not `limits.cpu` (1400m = 2×400m + 500m + 100m).
 
 ## Related
 - Lab 02-07 resources-quota (session pack 03).
@@ -83,3 +84,4 @@ Mixed units are normal: `2` = 2000m, `4Gi` = 4096Mi.
 ## Also asked as
 - I just create question 1 for quota. But I still don't get it what is the purpose of quota? what I understand before is resource is directly set in the pod level. (2026-12-02)
 - what is the hard? (describe quota: Used / Hard columns) (2026-12-02)
+- the last question confuse me. question ask used, and your answer is 600m but in describe we see used of limits and requests. why u used only requests used? (2026-12-02)
