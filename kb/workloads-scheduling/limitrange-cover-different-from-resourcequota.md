@@ -3,12 +3,12 @@ question: "What does a LimitRange cover, and how is it different from a Resource
 domain: workloads-scheduling
 tags: limitrange,limits,requests,default,defaultrequest,max,min,resourcequota,namespace
 k8s: "1.37"
-source: model (describe output and error text tested on the lab cluster, v1.37.2)
+source: model (describe output, error text and the 2-CPU cases tested on the lab cluster, v1.37.2)
 refs: https://kubernetes.io/docs/concepts/policy/limit-range/
 created: 2026-12-02
 updated: 2026-12-02
 last_asked: 2026-12-02
-times_asked: 1
+times_asked: 2
 ---
 
 # What does a LimitRange cover, and how is it different from a ResourceQuota?
@@ -38,6 +38,20 @@ quota that requires `requests.*`/`limits.*`.
 ```
 pod ─▶ LimitRange: fill defaults ─▶ validation: request ≤ limit ─▶ LimitRange: min/max ─▶ ResourceQuota: total ─▶ saved
 ```
+
+## Worked case: a 2-CPU container (tested on v1.37.2)
+Namespace `w07` has LimitRange max cpu 1 per container and a quota of requests.cpu 2 (600m used).
+Both objects are **namespaced**: they only act on pods created in `w07`.
+
+| Pod | Where | Result |
+|---|---|---|
+| 1 container, cpu 2 | `w07` | ❌ `maximum cpu usage per Container is 1, but limit is 2` (LimitRange, even if the quota had room) |
+| 2 containers, cpu 1 each | `w07` | passes LimitRange (per container), ❌ `exceeded quota: team-quota, requested: requests.cpu=2, used: requests.cpu=600m, limited: requests.cpu=2` |
+| 1 container, cpu 2 | `default` (no LimitRange/quota) | ✅ API accepts it, but then **Pending**: `0/3 nodes are available: 1 node(s) had untolerated taint(s), 2 Insufficient cpu` (2-CPU nodes, some CPU already requested) |
+| 1 container, cpu 2, **no `-n`** | the context's namespace | whatever that namespace has. After `k config set-context --current --namespace=w07`, no `-n` means `w07` → ❌ LimitRange |
+
+Two separate gates: the API server (LimitRange, quota) decides whether the pod is **created**;
+the scheduler (node allocatable minus requests already placed) decides whether it **runs**.
 
 ## How to find it in the exam
 1. No `k create limitrange`. `k api-resources | grep -i limitrange` → `limitranges  limits  v1  true  LimitRange`.
@@ -91,3 +105,4 @@ A pod created with no resources gets these values and the annotation
 
 ## Also asked as
 - how about the limit range is it cover what? (2026-12-02)
+- right now we have name space resourcequota and limitrange. limit range is 1cpu max and resource is 3cpu. In that case I create container with 2cpu with specifying the namespace with resourcequota. Then will it work? if no name space will not wokr? (2026-12-02)
