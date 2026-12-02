@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/concepts/policy/resource-quotas/ · https://kub
 created: 2026-12-02
 updated: 2026-12-02
 last_asked: 2026-12-02
-times_asked: 1
+times_asked: 2
 ---
 
 # What is the purpose of a ResourceQuota, if requests and limits are already set on the pod?
@@ -54,8 +54,18 @@ spec:
 ```
 
 ## Check
-`k -n w07 describe quota team-quota` shows `Used` vs `Hard` per key. After 2×200m + 100m +
-100m of requests: `requests.cpu  600m  2`.
+`k -n w07 describe quota team-quota` shows `Used` vs `Hard` per key.
+- **Hard** = the cap you wrote with `--hard=` (`spec.hard`). It never changes by itself.
+- **Used** = what the pods in the namespace add up to right now (`status.used`), kept up to
+  date by the quota controller.
+- Room left = Hard − Used. A new pod is rejected if Used + its value > Hard.
+```
+Resource         Used   Hard
+limits.cpu       1400m  4      # 1.4 of 4 CPU of limits used → 2.6 left
+pods             4      10
+requests.cpu     600m   2      # 2×200m + 100m + 100m → 1.4 CPU of requests left
+```
+Mixed units are normal: `2` = 2000m, `4Gi` = 4096Mi.
 
 ## Exam traps
 - Once a quota covers `requests.*`/`limits.*`, **every** new pod must set them, or it's
@@ -72,3 +82,4 @@ spec:
 
 ## Also asked as
 - I just create question 1 for quota. But I still don't get it what is the purpose of quota? what I understand before is resource is directly set in the pod level. (2026-12-02)
+- what is the hard? (describe quota: Used / Hard columns) (2026-12-02)
