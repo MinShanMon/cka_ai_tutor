@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/
 created: 2026-12-02
 updated: 2026-12-02
 last_asked: 2026-12-03
-times_asked: 3
+times_asked: 4
 ---
 
 # Does the HPA get created first and then used in the Deployment? Which one points at which?
@@ -63,7 +63,14 @@ Your lab's version is `k -n w08 autoscale deploy burner --min=1 --max=4 --cpu=50
 | "min **1**" | `--min=1` | `spec.minReplicas: 1` |
 | "max **4**" | `--max=4` | `spec.maxReplicas: 4` |
 | "target **50%** average CPU" | `--cpu=50%` | `spec.metrics[0].resource` name cpu, target `type: Utilization`, `averageUtilization: 50` |
-| "within ~2 min it must scale above 1" | nothing to type | the **result**: burner busy-loops at ~200% of its request, so the HPA raises replicas. Prove it with `k -n w08 get hpa burner -w` |
+| "within ~2 min it must scale above 1" (see below) | nothing to type | the **result**: burner busy-loops at ~200% of its request, so the HPA raises replicas. Prove it with `k -n w08 get hpa burner -w` |
+
+### Q1 discovery path, step by step (what each step is for)
+1. **Read** `k autoscale --help | grep -B1 -- '--cpu=.*%'` for the example; `grep -A2 -- "--cpu=''"` for the flag text: `50%` = utilisation of the request; `50m`/`50` = average quantity (AverageValue).
+2. **Write** the HPA YAML with the same command + `$do > file` (nothing is created yet). `grep -A4 target:` proves the % landed as `type: Utilization`, `averageUtilization: 50`.
+3. **Understand** each field with explain: `hpa.spec.scaleTargetRef` → apiVersion, kind (-required-), name (-required-); `hpa.spec` → maxReplicas `<integer> -required-`, minReplicas `<integer>` (optional, default 1), metrics `<[]MetricSpec>` (a list), behavior; `hpa.spec.metrics.resource.target` → type (-required-: Utilization / Value / AverageValue) picks which of averageUtilization / averageValue / value is read.
+4. **Compare** your file with the commented YAML; remove `status:`.
+5. **Create** it: `k apply -f file`. 6. **Prove** it: `get hpa -w` → `<unknown>` (no metrics yet) → ~200%/50% → replicas up to 4.
 
 ## Check
 `k -n w08 get hpa burner -w`: REPLICAS climbs; `k -n w08 get deploy burner` shows the same count.
@@ -81,3 +88,4 @@ Your lab's version is `k -n w08 autoscale deploy burner --min=1 --max=4 --cpu=50
 - these two step means, we create autoscale first and then we use that autoscale in deployment? (2026-12-02)
 - then what is this line do? kubectl autoscale rc foo --max=5 --cpu=80% (2026-12-02)
 - can you explain me the respond of question 1 and question 1. Which respond is for which part of question 1? (2026-12-03)
+- I means this respond include in your respond. So, I want you to explain. (walk through each step of the Q1 answer) (2026-12-03)
