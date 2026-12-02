@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/concepts/policy/limit-range/
 created: 2026-12-02
 updated: 2026-12-02
 last_asked: 2026-12-02
-times_asked: 4
+times_asked: 5
 ---
 
 # What does a LimitRange cover, and how is it different from a ResourceQuota?
@@ -120,3 +120,4 @@ A pod created with no resources gets these values and the annotation
 - right now we have name space resourcequota and limitrange. limit range is 1cpu max and resource is 3cpu. In that case I create container with 2cpu with specifying the namespace with resourcequota. Then will it work? if no name space will not wokr? (2026-12-02)
 - So, limitRange always win over resourceqouta? (2026-12-02)
 - LimitRange overwrite is kind of happening. Because limitrange is regardless of namespace. but for the resource quota is namespace. So, if create object without namespace, no need of resourcequota check. But we create exceeding the amount of limitRange but we use namespace cannot. So, LimitRange win over resourcequota? (2026-12-02)
+- so, LimitRange more smaller scope. it is under namespace and then must be container. For the resourcequota is bigger scope. (2026-12-02)
