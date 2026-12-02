@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/
 created: 2026-12-02
 updated: 2026-12-02
 last_asked: 2026-12-02
-times_asked: 1
+times_asked: 2
 ---
 
 # Does the HPA get created first and then used in the Deployment? Which one points at which?
@@ -42,6 +42,19 @@ k -n w08 autoscale deploy burner --min=1 --max=4 --cpu=50%    # creates HPA "bur
 k -n w08 get hpa burner -o jsonpath='{.spec.scaleTargetRef}'  # {"apiVersion":"apps/v1","kind":"Deployment","name":"burner"}
 ```
 
+### Reading the help example `kubectl autoscale rc foo --max=5 --cpu=80%`
+It's the same pattern, only with a different target kind:
+
+| Part | Meaning |
+|---|---|
+| `rc` | the target's TYPE: short name of ReplicationController (`k api-resources`: `replicationcontrollers rc v1`), the old ancestor of ReplicaSet/Deployment. In the exam, put `deploy` here. |
+| `foo` | the target's NAME: an existing rc called foo. The new HPA is also named `foo`, unless you pass `--name`. |
+| `--max=5` | maxReplicas 5. This is the only required flag. |
+| (no `--min`) | `--min=-1` means not set, so the server applies its default **minReplicas 1** ("between 1 and 5" in the comment). |
+| `--cpu=80%` | target: 80% average CPU utilisation of the pods' request. |
+
+Your lab's version is `k -n w08 autoscale deploy burner --min=1 --max=4 --cpu=50%`.
+
 ## Check
 `k -n w08 get hpa burner -w`: REPLICAS climbs; `k -n w08 get deploy burner` shows the same count.
 
@@ -56,3 +69,4 @@ k -n w08 get hpa burner -o jsonpath='{.spec.scaleTargetRef}'  # {"apiVersion":"a
 
 ## Also asked as
 - these two step means, we create autoscale first and then we use that autoscale in deployment? (2026-12-02)
+- then what is this line do? kubectl autoscale rc foo --max=5 --cpu=80% (2026-12-02)
