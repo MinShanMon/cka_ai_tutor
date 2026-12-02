@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/concepts/policy/limit-range/
 created: 2026-12-02
 updated: 2026-12-02
 last_asked: 2026-12-02
-times_asked: 2
+times_asked: 3
 ---
 
 # What does a LimitRange cover, and how is it different from a ResourceQuota?
@@ -91,6 +91,13 @@ A pod created with no resources gets these values and the annotation
 `kubernetes.io/limit-ranger: LimitRanger plugin set: ...`.
 
 ## Exam traps
+- Neither one "wins": a pod must pass **both** (AND). The LimitRange only runs **first**, so
+  when both would reject, you see its error. Neither can allow what the other forbids.
+  | LimitRange | ResourceQuota | Result |
+  |---|---|---|
+  | ✅ | ✅ | created |
+  | ❌ | (never checked) | rejected, LimitRange error |
+  | ✅ | ❌ | rejected, `exceeded quota` |
 - `default` is the default **limit**, not the default request.
 - It only acts at **creation**: existing pods are not changed.
 - Over `max` → `maximum cpu usage per Container is 1, but limit is 2` (the word "LimitRange"
@@ -106,3 +113,4 @@ A pod created with no resources gets these values and the annotation
 ## Also asked as
 - how about the limit range is it cover what? (2026-12-02)
 - right now we have name space resourcequota and limitrange. limit range is 1cpu max and resource is 3cpu. In that case I create container with 2cpu with specifying the namespace with resourcequota. Then will it work? if no name space will not wokr? (2026-12-02)
+- So, limitRange always win over resourceqouta? (2026-12-02)
