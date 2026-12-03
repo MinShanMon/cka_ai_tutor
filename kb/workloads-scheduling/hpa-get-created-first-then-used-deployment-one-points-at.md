@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/
 created: 2026-12-02
 updated: 2026-12-02
 last_asked: 2026-12-03
-times_asked: 6
+times_asked: 7
 ---
 
 # Does the HPA get created first and then used in the Deployment? Which one points at which?
@@ -95,3 +95,4 @@ Your lab's version is `k -n w08 autoscale deploy burner --min=1 --max=4 --cpu=50
 - I means this respond include in your respond. So, I want you to explain. (walk through each step of the Q1 answer) (2026-12-03)
 - ya why u ask me to create rc with foo name? it never ask in question? (2026-12-03)
 - so, ac goes with which object? (2026-12-03)
+- why you ask to create autoscale without deployment? k autoscale deploy burner -n w08 --min=1 --max=4 --cpu=50% $do > ~/cka-labs/w08/burner-hpa.yaml (2026-12-03)
