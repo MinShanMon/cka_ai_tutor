@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/
 created: 2026-12-02
 updated: 2026-12-02
 last_asked: 2026-12-03
-times_asked: 5
+times_asked: 6
 ---
 
 # Does the HPA get created first and then used in the Deployment? Which one points at which?
@@ -75,6 +75,9 @@ Your lab's version is `k -n w08 autoscale deploy burner --min=1 --max=4 --cpu=50
 ## Check
 `k -n w08 get hpa burner -w`: REPLICAS climbs; `k -n w08 get deploy burner` shows the same count.
 
+### Which objects can an HPA target?
+`k autoscale --help` (first lines): "Looks up a **deployment, replica set, stateful set, or replication controller** by name". Short names from `k api-resources`: `deploy`, `rs`, `sts`, `rc` (= ReplicationController, the old pre-ReplicaSet controller; it has nothing to do with HPA itself). Not a DaemonSet (`ds`): it runs one pod per node, it has no replica count to scale.
+
 ## Exam traps
 - Lines printed by `--help | grep` (e.g. `kubectl autoscale rc foo --max=5 --cpu=80%`) are kubectl's own **examples to read**, not commands to run. `foo` is a placeholder name; copy the *pattern*, swap in the task's TYPE NAME and numbers.
 - Don't hard-set `replicas` in the Deployment afterwards and expect it to stick: the HPA overwrites it.
@@ -91,3 +94,4 @@ Your lab's version is `k -n w08 autoscale deploy burner --min=1 --max=4 --cpu=50
 - can you explain me the respond of question 1 and question 1. Which respond is for which part of question 1? (2026-12-03)
 - I means this respond include in your respond. So, I want you to explain. (walk through each step of the Q1 answer) (2026-12-03)
 - ya why u ask me to create rc with foo name? it never ask in question? (2026-12-03)
+- so, ac goes with which object? (2026-12-03)
