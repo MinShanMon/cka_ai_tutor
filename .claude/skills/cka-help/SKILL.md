@@ -46,7 +46,7 @@ Use exactly this layout. One row per skill, repo skills first. Keep cells short.
 | Skill | Use it for | Start it | Model | Effort |
 |---|---|---|---|---|
 | `/cka-continue` | Resume the current lab: check the cluster, mark each question ✅/🟡/❌, teach the rest, move to the next lab | `/cka-continue`, or say "done" / "continue" | opus | high |
-| `/revision` | Short recap of one session pack: concepts, commands, traps, self-test | `/revision session 01` | sonnet | medium |
+| `/revision` | Short recap of a topic, a domain or a session pack: key points, commands, traps, self-test | `/revision taints` · `/revision storage` · `/revision session 01` · `/revision topics` | sonnet | medium |
 | … | | | | |
 
 ## How model and effort apply
