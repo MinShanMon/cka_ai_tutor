@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/
 created: 2026-12-02
 updated: 2026-12-02
 last_asked: 2026-12-03
-times_asked: 7
+times_asked: 8
 ---
 
 # Does the HPA get created first and then used in the Deployment? Which one points at which?
@@ -73,6 +73,11 @@ Your lab's version is `k -n w08 autoscale deploy burner --min=1 --max=4 --cpu=50
 5. **Create** it: `k apply -f file`. 6. **Prove** it: `get hpa -w` → `<unknown>` (no metrics yet) → ~200%/50% → replicas up to 4.
 
 ## Check
+Three levels, quick to deep (the short name is `hpa`, from `k api-resources | grep -i horizontal`):
+1. `k -n w08 get hpa`: does it exist? REFERENCE = target, TARGETS `cpu: 201%/50%` (current/target; `<unknown>` = no metrics yet or no CPU request), MINPODS/MAXPODS, REPLICAS.
+2. `k -n w08 describe hpa burner`: Conditions (`ScalingActive True ValidMetricFound`; `ScalingLimited True TooManyReplicas` = it wants more than max) and Events (`SuccessfulRescale New size: 4; reason: cpu … above target`).
+3. `k -n w08 get hpa burner -o yaml`: exact spec values (what verify reads). `-w` on `get hpa` to watch it change.
+
 `k -n w08 get hpa burner -w`: REPLICAS climbs; `k -n w08 get deploy burner` shows the same count.
 
 ### Which objects can an HPA target?
@@ -96,3 +101,4 @@ Your lab's version is `k -n w08 autoscale deploy burner --min=1 --max=4 --cpu=50
 - ya why u ask me to create rc with foo name? it never ask in question? (2026-12-03)
 - so, ac goes with which object? (2026-12-03)
 - why you ask to create autoscale without deployment? k autoscale deploy burner -n w08 --min=1 --max=4 --cpu=50% $do > ~/cka-labs/w08/burner-hpa.yaml (2026-12-03)
+- How to check the autoscale is created? (2026-12-03)
