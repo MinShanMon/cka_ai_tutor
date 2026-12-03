@@ -6,6 +6,8 @@
 ## Hint 2
 - A pod is **Guaranteed** when every container has requests equal to limits for both CPU and memory. Setting only limits works too, because the requests default to the limits.
 - `kubectl get pod defaults -o yaml | grep -A6 resources` shows what the LimitRange injected.
+- Pod `huge`: set the limit too. With only `requests.cpu: "2"`, the LimitRange adds the 500m default limit and you get `Invalid value: "2": must be less than or equal to cpu limit of 500m`, an error that names neither policy.
+- The error text never says "LimitRange". `maximum cpu usage per Container is …` is the LimitRange's `max`; a quota error always says `exceeded quota: <name>`.
 
 ## Hint 3
 ```yaml

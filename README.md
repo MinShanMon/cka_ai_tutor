@@ -74,6 +74,7 @@ local-lab/              Mac environment (Multipass / Lima)
 ## Design rules
 
 - **Every lab is self-contained.** Its setup creates everything it needs, is idempotent, and runs in under 2 minutes.
+- **Task lines are written like CKA tasks.** Each line stands on its own and names everything you need to type: the kind and name, the namespace (in the `## Task (namespace …)` heading or on the line), the image and command for any pod (even one that is meant to be rejected), and every value that `verify.sh` checks. Don't hide a trap in vague wording. Traps come from the cluster (an existing quota, a taint) and get explained in the hints. An answer-file line says exactly what to write ("one word: `LimitRange` or `ResourceQuota`", "the value as `kubectl describe` shows it"), and its wording must match the real output on the exam version (e.g. don't ask for "the word in the error" if the error doesn't contain it).
 - **Destructive labs** (kubelet, static pods, etcd, upgrade) run last in their pack and come with a `reset.sh`.
 - **Every image is multi-arch** (amd64 + arm64). `./scripts/check-images.sh` verifies the whole list in `scripts/images.txt`.
 - **Downloaded binaries** (helm, etcdctl, crictl, kustomize) pick their architecture with `uname -m`, on the machine that runs them.

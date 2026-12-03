@@ -20,8 +20,9 @@ k -n w07 run guaranteed --image=busybox:1.37 $do -- sleep 3600 > g.yaml
 #   resources: {requests: {cpu: 100m, memory: 64Mi}, limits: {cpu: 100m, memory: 64Mi}}
 k apply -f g.yaml
 k -n w07 get pod guaranteed -o jsonpath='{.status.qosClass}'      # Guaranteed
-k -n w07 run huge --image=busybox:1.37 $do -- sleep 3600 > h.yaml  # add requests cpu: "2" (+ limits cpu: "2")
-k apply -f h.yaml          # Forbidden: maximum cpu usage per Container is 1 ... (LimitRange)
+k -n w07 run huge --image=busybox:1.37 $do -- sleep 3600 > h.yaml  # add requests cpu: "2" and limits cpu: "2"
+k apply -f h.yaml          # Forbidden: maximum cpu usage per Container is 1, but limit is 2   ← LimitRange max
+#                            (requests only → "Invalid value ... must be less than or equal to cpu limit of 500m")
 echo LimitRange > ~/cka-answers/w07-rejected-by.txt
 k -n w07 describe quota team-quota      # requests.cpu  600m  2
 echo 600m > ~/cka-answers/w07-used-cpu.txt
