@@ -8,7 +8,7 @@ refs: https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/
 created: 2026-12-02
 updated: 2026-12-02
 last_asked: 2026-12-03
-times_asked: 8
+times_asked: 9
 ---
 
 # Does the HPA get created first and then used in the Deployment? Which one points at which?
@@ -102,3 +102,4 @@ Three levels, quick to deep (the short name is `hpa`, from `k api-resources | gr
 - so, ac goes with which object? (2026-12-03)
 - why you ask to create autoscale without deployment? k autoscale deploy burner -n w08 --min=1 --max=4 --cpu=50% $do > ~/cka-labs/w08/burner-hpa.yaml (2026-12-03)
 - How to check the autoscale is created? (2026-12-03)
+- I want to create web named hpa and deployment burner what is the cli? kubectl autoscale web deployment burner --min=2 --max=4 --cpu=50% (2026-12-03)
