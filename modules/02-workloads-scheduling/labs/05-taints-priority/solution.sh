@@ -38,6 +38,21 @@ spec:
       containers: [{name: nginx, image: $IMG_NGINX}]
 YAML
 kubectl -n w05 wait --for=condition=Ready pod/gpu-job --timeout=90s >/dev/null
-kubectl taint node "$W" dedicated- >/dev/null
-echo NoExecute > "$CKA_ANS/w05-effect.txt"
 wait_deploy w05 critical
+# Q5
+kubectl taint node "$W" dedicated- >/dev/null
+kubectl apply -f - >/dev/null <<YAML
+apiVersion: v1
+kind: Pod
+metadata: {name: visitor, namespace: w05}
+spec:
+  nodeSelector: {kubernetes.io/hostname: $W}
+  containers: [{name: c, image: $IMG_BUSYBOX, command: [sleep, "3600"]}]
+YAML
+kubectl -n w05 wait --for=condition=Ready pod/visitor --timeout=90s >/dev/null
+kubectl -n w05 patch pod gpu-job --type=json \
+  -p='[{"op":"add","path":"/spec/tolerations/-","value":{"key":"dedicated","operator":"Equal","value":"gpu","effect":"NoExecute"}}]' >/dev/null
+kubectl taint node "$W" dedicated=gpu:NoExecute >/dev/null
+kubectl -n w05 wait --for=delete pod/visitor --timeout=90s >/dev/null 2>&1 || true
+echo visitor > "$CKA_ANS/w05-evicted.txt"
+kubectl taint node "$W" dedicated- >/dev/null
